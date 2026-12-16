@@ -483,9 +483,14 @@ textarea.field{min-height:84px;resize:vertical}
 /* =====================================================================
    SETTINGS: change these if the repository moves
    ===================================================================== */
+// On GitHub Pages the Studio works out its own repo from the address
+// (owner.github.io/repo/studio.html), so any copy publishes to itself.
+const PAGES = /\.github\.io$/i.test(location.hostname)
+  ? { owner: location.hostname.split('.')[0], repo: location.pathname.split('/').filter(Boolean)[0] }
+  : {};
 const CONFIG = {
-  owner: 'kylewilson2402',
-  repo: 'Mind-of-their-own',
+  owner: PAGES.owner || 'kylewilson2402',
+  repo: (PAGES.repo && !/\.html$/i.test(PAGES.repo)) ? PAGES.repo : 'Mind-of-their-own',
   branch: 'main',
   contentPath: 'content/comic.json',
   keysPath: 'content/studio-keys.json',
