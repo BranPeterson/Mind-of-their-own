@@ -282,6 +282,7 @@ textarea.field{min-height:84px;resize:vertical}
     <!-- step: first time setup (Kyle) -->
     <form id="setupForm" class="login-card" style="gap:14px" hidden autocomplete="off">
       <h1>Set up a login</h1>
+      <p class="note" id="repoLine" style="margin:0;color:var(--lamp)"></p>
       <p style="margin:0;color:#d9d1bf">Kyle does this once for each person. It needs a GitHub key that can save to the website. After this, that person only needs their password.</p>
       <ol class="steps">
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub, new fine grained token</a>.</li>
@@ -553,7 +554,7 @@ async function gh(path, opts = {}){
     let m = ''; try { m = (await res.json()).message || ''; } catch(_) {}
     if (res.status === 401) throw new GHError('Your login has expired or the key is wrong. Ask Kyle to set up your login again.', 401);
     if (res.status === 403 && /rate limit/i.test(m)) throw new GHError('GitHub is asking us to slow down. Wait a few minutes and try again.', 403);
-    if (res.status === 403 || res.status === 404) throw new GHError('This key is not allowed to save to the website. Check that it has Contents: Read and write for ' + CONFIG.repo + '.', res.status);
+    if (res.status === 403 || res.status === 404) throw new GHError('This key is not allowed to save to ' + CONFIG.owner + '/' + CONFIG.repo + '. The key must be made on that GitHub account, with that repository picked and Contents: Read and write.', res.status);
     if (res.status === 409 || res.status === 422) throw new GHError('GitHub could not save because the site changed at the same moment. Press Try again.', res.status);
     throw new GHError('GitHub said: ' + (m || res.statusText) + ' (' + res.status + ')', res.status);
   }
@@ -1425,6 +1426,7 @@ addEventListener('beforeunload', e => { if (S.draft && changes().length) { saveD
    BOOT
    ===================================================================== */
 (async function boot(){
+  $('#repoLine').textContent = 'This Studio saves to github.com/' + CONFIG.owner + '/' + CONFIG.repo + '. Make the key on that account.';
   if (!window.crypto || !crypto.subtle) { $('#loginErr').textContent = 'This page needs a secure connection (https). Open it from the live site address.'; $('#loginErr').hidden = false; }
   const saved = ls.get('studio-session') || ss.get('studio-session');
   if (saved && saved.token) {
