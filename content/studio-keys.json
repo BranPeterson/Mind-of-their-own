@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "name": "Bran",
+      "salt": "OQ4c7bOZ97vF2RysY62t3A==",
+      "iv": "yrP0fMXB6Y3QEscy",
+      "data": "q0e7+fHanPzbadaYLQuEuzrhXy3zcTkBRA9D1r3G1Udw1ensGpIJt75abYAokiUJFyU8gnkuKPvjgBW/CuKnfJR+pSrm7h1sCork2zs++TvhI6yWJGUflDsog2WL1G0mwlWBID/0AClpKYf/8Q==",
+      "iter": 600000
+    }
+  ]
+}
