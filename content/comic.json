@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "updated": "2026-12-16T00:00:00Z",
+  "series": {
+    "title": "Mind of Their Own",
+    "tagline": "Human made products. No humans left.",
+    "creator": "Brandasund Peterson",
+    "direction": "ltr",
+    "pageRatio": "4:3"
+  },
+  "chapters": [
+    {
+      "id": "ch01",
+      "number": 1,
+      "title": "Ro-Boat",
+      "blurb": "Five robots built for human jobs set out across the ocean after a radio signal that might mean someone is still alive.",
+      "color": "amber",
+      "published": true,
+      "pages": [
+        { "id": "p-ch01-001", "src": "comic/ch01/page-001.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "A robot hand reaches for a bolt on the deck" },
+        { "id": "p-ch01-002", "src": "comic/ch01/page-002.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "Close up of a telescope arm" },
+        { "id": "p-ch01-003", "src": "comic/ch01/page-003.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "A mechanical hand grips a screwdriver" },
+        { "id": "p-ch01-004", "src": "comic/ch01/page-004.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "A robot sits alone in a wrecked room under a stormy sky" },
+        { "id": "p-ch01-005", "src": "comic/ch01/page-005.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "Rough sketch: a robot tumbles across a barn floor" },
+        { "id": "p-ch01-006", "src": "comic/ch01/page-006.webp", "w": 1440, "h": 1080, "fit": "fit", "zoom": 1, "x": 0, "y": 0, "rot": 0, "bg": "#000000", "spread": false, "alt": "Rough sketch: a whirlpool swallows the city" }
+      ]
+    }
+  ],
+  "videos": [
+    { "id": "v-animatic", "title": "Animatic Trailer", "label": "Now screening", "youtube": "H_GZV72ac9g", "featured": true }
+  ]
+}

@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MOTO Creator Studio</title>
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="assets/reader.css">
+<style>
+:root{
+  --ink:#0b0a0f;--dusk:#211d31;--dusk-2:#3a3352;--lamp:#f1d48c;
+  --paper:#efe8d8;--paper-2:#e4dcc8;--paper-3:#d6ccb4;--graphite:#2b2a2e;--pencil:#6b6760;
+  --signal:#e5262e;--ok:#2f9d5f;--warn:#b8741a;
+  --amber:#e3a23b;--teal:#2e9ca3;--magenta:#d43ba2;
+  --f-display:"Special Elite","Courier Prime","Courier New",monospace;
+  --f-type:"Courier Prime","Courier New",monospace;
+  --f-ui:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --top:64px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper) url("assets/img/paper.webp");color:var(--graphite);font:400 16px/1.5 var(--f-ui);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- pencil rough building blocks ---------- */
+.btn{appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border:0;background:transparent;
+  font:700 15px var(--f-ui);color:var(--graphite);cursor:pointer;border-radius:4px;transition:transform .12s,background .15s;white-space:nowrap}
+.btn::before{content:"";position:absolute;inset:0;border:2px solid currentColor;border-radius:4px;filter:url(#ink);pointer-events:none}
+.btn:hover{transform:translate(-1px,-1px);background:rgba(43,42,46,.06)}
+.btn:active{transform:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.btn.red{background:var(--signal);color:#fff}
+.btn.red::before{border-color:var(--signal)}
+.btn.red:hover{background:#ff3a42}
+.btn.dark{background:var(--graphite);color:var(--paper)}
+.btn.dark::before{border-color:var(--graphite)}
+.btn.small{min-height:34px;padding:4px 10px;font-size:14px}
+.btn.icon{width:42px;padding:0}
+.btn.small.icon{width:34px}
+.btn.ghost::before{border-color:transparent}
+.btn.on{background:var(--graphite);color:var(--paper)}
+.btn.danger{color:var(--signal)}
+.lbl{display:block;font:700 12px var(--f-type);letter-spacing:.12em;text-transform:uppercase;color:var(--pencil);margin-bottom:6px}
+.note{font:700 13px/1.45 var(--f-type);color:var(--signal)}
+.hint{font-size:14px;color:var(--pencil)}
+.field{width:100%;min-height:44px;padding:9px 12px;background:#fbf8f0;border:2px solid var(--graphite);border-radius:4px;font-size:16px}
+.field:focus{outline:none;box-shadow:0 0 0 3px rgba(229,38,46,.35)}
+textarea.field{min-height:84px;resize:vertical}
+.cap{display:inline-flex;align-items:flex-start;gap:10px}
+.cap .bot{flex:0 0 auto;width:30px;height:34px}
+.cap span{font:700 16px/1.4 var(--f-type);background:var(--paper);color:var(--ink);padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.seg{display:inline-flex;border:2px solid var(--graphite);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-weight:700;cursor:pointer;border-right:2px solid var(--graphite)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--graphite);color:var(--paper)}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--f-type);padding:5px 10px;border-radius:999px;background:rgba(239,232,216,.12);color:var(--paper);white-space:nowrap}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.pill.dirty::before{background:var(--lamp)}
+.pill.busy::before{background:var(--signal);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:var(--ink) url("assets/img/wash.webp") center/cover;color:var(--paper);overflow:auto}
+.login-card{width:min(520px,100%);display:flex;flex-direction:column;gap:22px}
+.login-card .logo{width:min(380px,80%)}
+.login-card h1{margin:0;font:400 clamp(30px,5vw,44px)/1.05 var(--f-display)}
+.login-card .field{background:#fbf8f0;color:var(--ink);border-color:var(--paper)}
+.login-card .btn{color:var(--paper)}
+.login-card .btn.red{color:#fff}
+.who{display:flex;gap:12px;flex-wrap:wrap}
+.who button{flex:1 1 140px;min-height:64px;font:400 24px var(--f-display);background:rgba(239,232,216,.08);border:0;color:var(--paper);cursor:pointer;position:relative;border-radius:4px}
+.who button::before{content:"";position:absolute;inset:0;border:2px solid var(--paper);border-radius:4px;filter:url(#ink)}
+.who button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.login-card a,.login-card .linkish{color:var(--lamp);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-size:15px}
+.login-err{background:var(--signal);color:#fff;padding:10px 14px;border-radius:4px;font-weight:700}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:#d9d1bf}
+.steps code{background:rgba(239,232,216,.12);padding:1px 6px;border-radius:3px;font-size:14px}
+.login-card .lbl{color:#b3ab9b}
+
+/* ---------- app shell ---------- */
+#app{display:grid;grid-template-rows:var(--top) 1fr;height:100%}
+.top{display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--ink);color:var(--paper);position:relative;z-index:5}
+.top .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--paper)}
+.top .brand img{height:30px;width:auto}
+.top .brand b{font:400 18px var(--f-display)}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs button{background:none;border:0;color:#b3ab9b;font:700 15px var(--f-ui);padding:10px 14px;cursor:pointer;border-radius:4px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--paper)}
+.tabs button:hover{color:var(--paper)}
+.tabs button[aria-selected=true]:hover{color:var(--ink)}
+.top .grow{flex:1}
+.top .btn{color:var(--paper)}
+.top .btn.red{color:#fff}
+.top .user{font:700 13px var(--f-type);color:#b3ab9b}
+.view{min-height:0;overflow:hidden}
+
+/* pages view: chapters | board | inspector */
+.pages-view{display:grid;grid-template-columns:260px minmax(0,1fr) 400px;height:100%}
+.side{border-right:2px solid var(--paper-3);background:rgba(228,220,200,.55);overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:12px}
+.side h2,.insp h2{margin:0;font:400 22px var(--f-display)}
+.chlist{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.chlist button{width:100%;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;text-align:left;background:transparent;border:2px solid transparent;border-radius:4px;padding:8px;cursor:pointer}
+.chlist button:hover{background:rgba(43,42,46,.06)}
+.chlist button[aria-current=true]{background:#fbf8f0;border-color:var(--graphite)}
+.chlist .n{font:400 26px/1 var(--f-display);text-align:center}
+.chlist b{display:block;font-weight:700;line-height:1.2}
+.chlist small{color:var(--pencil);font-size:13px}
+.chlist .vis{font:700 10px var(--f-type);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:var(--ok);color:#fff}
+.chlist .vis.off{background:var(--pencil)}
+.board{overflow:auto;padding:22px 26px 60px;display:flex;flex-direction:column;gap:20px}
+.ch-head{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px 16px;align-items:end;padding:16px;background:#fbf8f0;border:2px solid var(--graphite);border-radius:4px}
+.ch-head .wide{grid-column:1/-1}
+.ch-head .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;user-select:none}
+.toggle input{appearance:none;width:52px;height:30px;border-radius:999px;background:var(--paper-3);border:2px solid var(--graphite);position:relative;cursor:pointer;margin:0;flex:0 0 auto}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--graphite);transition:left .15s}
+.toggle input:checked{background:var(--ok)}
+.toggle input:checked::after{left:25px;background:#fff}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px 20px;border-radius:6px;cursor:pointer;
+  background:repeating-linear-gradient(-45deg,rgba(43,42,46,.05) 0 1px,transparent 1px 8px)}
+.drop::before{content:"";position:absolute;inset:0;border:3px dashed var(--graphite);border-radius:6px;filter:url(#ink);pointer-events:none}
+.drop.over{background:rgba(229,38,46,.1)}
+.drop.over::before{border-color:var(--signal)}
+.drop b{font:400 24px var(--f-display)}
+.drop svg{width:44px;height:44px;stroke:var(--graphite);fill:none;stroke-width:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.card .thumb{position:relative;aspect-ratio:4/3;background:#000;border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(43,42,46,.25);transition:transform .12s}
+.card.spread{grid-column:span 2}
+.card.spread .thumb{aspect-ratio:8/3}
+.card:hover .thumb{transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(43,42,46,.3)}
+.card[aria-current=true] .thumb{outline:4px solid var(--signal);outline-offset:3px}
+.card .num{position:absolute;left:-8px;top:-10px;z-index:3;min-width:32px;height:32px;padding:0 6px;display:grid;place-items:center;font:700 15px var(--f-type);background:var(--paper);border:2px solid var(--ink);border-radius:4px}
+.card .badge{position:absolute;right:6px;top:6px;z-index:3;font:700 10px var(--f-type);letter-spacing:.1em;padding:2px 6px;border-radius:3px;background:var(--lamp);color:var(--ink)}
+.card .badge.new{background:var(--signal);color:#fff}
+.card .cap2{font-size:13px;color:var(--pencil);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.dragging{opacity:.35}
+.card.drop-before .thumb{box-shadow:-8px 0 0 var(--signal)}
+.card.drop-after .thumb{box-shadow:8px 0 0 var(--signal)}
+.empty{padding:28px;text-align:center;color:var(--pencil)}
+
+/* inspector */
+.insp{border-left:2px solid var(--paper-3);background:rgba(228,220,200,.55);overflow:auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:18px}
+.insp>*,.board>*,.side>*{flex:0 0 auto}
+.insp .group{display:flex;flex-direction:column;gap:8px}
+.insp .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aligner{position:relative;width:100%;aspect-ratio:4/3;background:#000;border:3px solid var(--ink);overflow:hidden;cursor:grab;touch-action:none}
+.aligner.spread{aspect-ratio:8/3}
+.aligner:active{cursor:grabbing}
+.aligner .guides{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(229,38,46,.8) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+             linear-gradient(0deg,transparent calc(50% - 1px),rgba(229,38,46,.8) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+             linear-gradient(90deg,transparent 33.2%,rgba(239,232,216,.35) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(239,232,216,.35) 66.5% 66.8%,transparent 66.8%),
+             linear-gradient(0deg,transparent 33.2%,rgba(239,232,216,.35) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(239,232,216,.35) 66.5% 66.8%,transparent 66.8%)}
+.aligner.moving .guides,.aligner:hover .guides{opacity:1}
+.range{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px}
+.range input[type=range]{width:100%;accent-color:var(--signal);height:28px}
+.range output{font:700 14px var(--f-type);min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--graphite);cursor:pointer;padding:0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--signal)}
+.swatches input[type=color]{width:40px;height:36px;border:2px solid var(--graphite);border-radius:4px;padding:2px;background:#fff;cursor:pointer}
+.nudge{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:4px}
+.nudge .btn{min-height:42px;width:42px;padding:0}
+.warnbox{padding:10px 12px;border-radius:4px;background:rgba(184,116,26,.14);border-left:4px solid var(--warn);font-size:14px}
+.insp-empty{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+
+/* videos + settings + help */
+.pad-view{height:100%;overflow:auto;padding:28px clamp(16px,4vw,48px) 80px}
+.pad-view .inner{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.pad-view h2{margin:0;font:400 34px var(--f-display)}
+.panel{background:#fbf8f0;border:2px solid var(--graphite);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.vrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border-bottom:2px dashed var(--paper-3)}
+.vrow:last-child{border-bottom:0}
+.vrow img{aspect-ratio:16/9;object-fit:cover;background:#000;width:150px}
+.vrow .meta{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vrow .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.help h3{margin:18px 0 6px;font:400 24px var(--f-display)}
+.help ol,.help ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.help kbd{font:700 13px var(--f-type);background:var(--paper-2);border:1px solid var(--pencil);border-bottom-width:2px;border-radius:3px;padding:1px 6px}
+.help .tip{padding:12px 14px;background:rgba(229,38,46,.07);border-left:4px solid var(--signal);border-radius:4px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(11,10,15,.72);display:grid;place-items:center;padding:20px}
+.dialog{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper) url("assets/img/paper.webp");border:3px solid var(--ink);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:10px 10px 0 rgba(0,0,0,.35)}
+.dialog h2{margin:0;font:400 30px/1.1 var(--f-display)}
+.dialog .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.changes{margin:0;padding:12px 14px 12px 32px;background:#fbf8f0;border:2px solid var(--paper-3);border-radius:4px;display:flex;flex-direction:column;gap:4px}
+.progress{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.progress li{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--pencil)}
+.progress li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid currentColor;flex:0 0 auto}
+.progress li.doing{color:var(--graphite)}
+.progress li.doing::before{border-color:var(--signal);border-right-color:transparent;animation:spin .8s linear infinite}
+.progress li.done{color:var(--ok)}
+.progress li.done::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--ok)}
+.progress li.fail{color:var(--signal)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#preview{position:fixed;inset:0;z-index:45;background:var(--ink);display:flex;flex-direction:column}
+#preview .pbar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:var(--paper);background:#000;flex-wrap:wrap}
+#preview .pbar b{font:400 20px var(--f-display)}
+#preview .pbar .seg{border-color:var(--paper)}
+#preview .pbar .seg button{color:var(--paper);border-color:var(--paper)}
+#preview .pbar .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#preview .pbar .btn{color:var(--paper)}
+#preview .pstage{flex:1;display:grid;place-items:center;padding:16px;min-height:0;background:url("assets/img/wash.webp") center/cover}
+#preview .device{width:100%;height:100%;transition:width .3s,height .3s;background:var(--ink)}
+#preview .device.phone-l{width:min(844px,100%);height:min(390px,100%);border:10px solid #111;border-radius:28px;overflow:hidden}
+#preview .device.phone-p{width:min(390px,100%);height:min(844px,100%);border:10px solid #111;border-radius:28px;overflow:hidden}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);font-weight:700;max-width:calc(100% - 32px)}
+.toast .btn{color:var(--lamp);min-height:34px}
+.banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--lamp);border:2px solid var(--ink);border-radius:4px;font-weight:700}
+.banner .grow{flex:1}
+.tour{position:fixed;z-index:55;width:min(330px,calc(100vw - 32px));background:var(--ink);color:var(--paper);padding:16px;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px}
+.tour b{font:400 20px var(--f-display)}
+.tour .row{display:flex;justify-content:space-between;align-items:center}
+.tour .btn{color:var(--paper)}
+.tour .btn.red{color:#fff}
+.tour-ring{position:fixed;z-index:54;border:3px solid var(--signal);border-radius:6px;box-shadow:0 0 0 9999px rgba(11,10,15,.5);pointer-events:none;transition:all .25s}
+
+@media (max-width:1180px){.pages-view{grid-template-columns:220px minmax(0,1fr) 340px}}
+@media (max-width:920px){
+  .pages-view{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto;overflow:auto}
+  .view.pages{overflow:auto}
+  .side,.insp{border:0;border-bottom:2px solid var(--paper-3)}
+  .chlist{flex-direction:row;overflow-x:auto}
+  .chlist button{min-width:200px}
+  .board{overflow:visible}
+  .top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+  #app{grid-template-rows:auto 1fr}
+  .tabs{order:3;width:100%;margin:0;overflow-x:auto}
+  .top .user{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .vrow{grid-template-columns:100px minmax(0,1fr)}
+  .vrow img{width:100px}
+  .vrow .actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media (max-width:520px){.top .btn .t{display:none}.ch-head{grid-template-columns:70px 1fr}.ch-head>.row:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <symbol id="bot" viewBox="0 0 30 34"><g fill="none" stroke="#efe8d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2v5"/><circle cx="15" cy="2.5" r="1.6" fill="#e5262e" stroke="none"/>
+    <rect x="4" y="7" width="22" height="17" rx="3"/><circle cx="15" cy="15.5" r="5.2"/><circle cx="15" cy="15.5" r="1.8" fill="#efe8d8"/>
+    <path d="M8 24v4M22 24v4M5 32h20"/></g></symbol>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <img class="logo" src="assets/img/logo.png" alt="Mind of Their Own">
+    <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Creator Studio. Only Bran and Kyle can get in.</span></div>
+
+    <!-- step: pick a name + password -->
+    <form id="loginForm" class="login-card" style="gap:16px" autocomplete="on">
+      <h1 id="loginTitle">Who&rsquo;s drawing today?</h1>
+      <div class="who" id="whoList" role="group" aria-label="Choose your name"></div>
+      <div>
+        <label class="lbl" for="pw">Password</label>
+        <input class="field" id="pw" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="toggle" style="color:var(--paper)"><input type="checkbox" id="remember" checked> Keep me signed in on this computer</label>
+      <div class="login-err" id="loginErr" role="alert" hidden></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn red" type="submit" id="loginBtn">Open the studio</button>
+        <button class="linkish" type="button" id="toSetup">First time? Set up a login</button>
+      </div>
+    </form>
+
+    <!-- step: first time setup (Kyle) -->
+    <form id="setupForm" class="login-card" style="gap:14px" hidden autocomplete="off">
+      <h1>Set up a login</h1>
+      <p style="margin:0;color:#d9d1bf">Kyle does this once for each person. It needs a GitHub key that can save to the website. After this, that person only needs their password.</p>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub, new fine grained token</a>.</li>
+        <li>Name it <code>MOTO Studio</code> and set an expiry (a year is fine).</li>
+        <li>Repository access: <b>Only select repositories</b> and pick <code>Mind-of-their-own</code>.</li>
+        <li>Permissions: <b>Contents</b> set to <b>Read and write</b>. Nothing else.</li>
+        <li>Generate, copy the key, and paste it below.</li>
+      </ol>
+      <div><label class="lbl" for="sToken">GitHub key</label><input class="field" id="sToken" type="password" placeholder="github_pat_..." required></div>
+      <div><label class="lbl" for="sName">Name on the login screen</label><input class="field" id="sName" placeholder="Bran" required maxlength="24"></div>
+      <div><label class="lbl" for="sPw">Password (at least 10 characters)</label><input class="field" id="sPw" type="password" minlength="10" required autocomplete="new-password"></div>
+      <div><label class="lbl" for="sPw2">Type the password again</label><input class="field" id="sPw2" type="password" minlength="10" required autocomplete="new-password"></div>
+      <div class="login-err" id="setupErr" role="alert" hidden></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn red" type="submit" id="setupBtn">Save this login</button>
+        <button class="linkish" type="button" id="toLogin">Back to sign in</button>
+      </div>
+      <p class="hint" style="color:#b3ab9b;margin:0">The key is locked with the password before it is saved, so the password is what protects it. Pick one nobody would guess.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <a class="brand" href="./" target="_blank" rel="noopener" title="Open the live site"><img src="assets/img/logo.png" alt=""><b>Studio</b></a>
+    <nav class="tabs" role="tablist" aria-label="Studio sections">
+      <button role="tab" aria-selected="true" data-tab="pages">Pages</button>
+      <button role="tab" aria-selected="false" data-tab="videos">Videos</button>
+      <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+      <button role="tab" aria-selected="false" data-tab="help">Help</button>
+    </nav>
+    <div class="grow"></div>
+    <span class="pill" id="status" aria-live="polite">Up to date</span>
+    <button class="btn small icon ghost" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="btn small icon ghost" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button class="btn small" id="previewBtn" data-tour="preview"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">Preview</span></button>
+    <button class="btn small red" id="publishBtn" data-tour="publish" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="t">Publish</span></button>
+    <span class="user" id="userName"></span>
+  </header>
+
+  <!-- PAGES -->
+  <main class="view pages" data-view="pages">
+    <div class="pages-view">
+      <aside class="side" aria-label="Chapters">
+        <h2>Chapters</h2>
+        <ul class="chlist" id="chList"></ul>
+        <button class="btn small" id="addChapter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chapter</button>
+        <p class="hint" style="margin-top:auto">Hidden chapters stay off the site until you switch them on.</p>
+      </aside>
+
+      <section class="board" aria-label="Pages in this chapter">
+        <div id="draftBanner" class="banner" hidden></div>
+        <div class="ch-head" id="chHead"></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add pages: drop images here or click to choose files" data-tour="drop">
+          <svg viewBox="0 0 48 48"><path d="M24 32V10M15 19l9-9 9 9"/><path d="M8 30v8h32v-8"/></svg>
+          <b>Drop your pages here</b>
+          <span class="hint">or click to pick files. PNG, JPG or WEBP. We sort them by the number in the file name.</span>
+          <input type="file" id="fileIn" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        </div>
+        <div class="grid" id="grid" data-tour="grid"></div>
+      </section>
+
+      <aside class="insp" id="insp" aria-label="Line up the selected page" data-tour="insp"></aside>
+    </div>
+  </main>
+
+  <!-- VIDEOS -->
+  <main class="view" data-view="videos" hidden>
+    <div class="pad-view"><div class="inner">
+      <h2>Videos</h2>
+      <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>These show in the Screening Room on the site. The starred one plays first.</span></div>
+      <form class="panel" id="vForm">
+        <div class="form-grid">
+          <div class="full"><label class="lbl" for="vUrl">YouTube link</label><input class="field" id="vUrl" placeholder="https://www.youtube.com/watch?v=..." required></div>
+          <div><label class="lbl" for="vTitle">Title</label><input class="field" id="vTitle" placeholder="Animatic Trailer" required maxlength="80"></div>
+          <div><label class="lbl" for="vLabel">Small label above the title</label><input class="field" id="vLabel" placeholder="Behind the scenes" maxlength="40"></div>
+        </div>
+        <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn dark" type="submit">Add video</button><span class="note" id="vErr"></span></div>
+      </form>
+      <div class="panel" id="vList"></div>
+    </div></div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main class="view" data-view="settings" hidden>
+    <div class="pad-view"><div class="inner">
+      <h2>Settings</h2>
+      <div class="panel">
+        <span class="lbl">Reading direction</span>
+        <div class="seg" role="group" aria-label="Reading direction" id="dirSeg">
+          <button type="button" data-dir="ltr">Left to right</button>
+          <button type="button" data-dir="rtl">Right to left (manga)</button>
+        </div>
+        <p class="hint" style="margin:0">Left to right: readers swipe left for the next page. Right to left: the next page comes from the left, like Japanese manga.</p>
+      </div>
+      <div class="panel">
+        <label class="lbl" for="tagline">Tagline under the logo</label>
+        <input class="field" id="tagline" maxlength="90">
+      </div>
+      <div class="panel">
+        <span class="lbl">Safety</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="backupBtn" type="button">Download a backup of the comic data</button>
+          <button class="btn danger" id="discardBtn" type="button">Throw away unpublished changes</button>
+          <button class="btn" id="signOutBtn" type="button">Sign out</button>
+        </div>
+        <p class="hint" style="margin:0">Unpublished changes are saved on this computer only. Publish to put them on the site.</p>
+      </div>
+    </div></div>
+  </main>
+
+  <!-- HELP -->
+  <main class="view" data-view="help" hidden>
+    <div class="pad-view"><div class="inner help">
+      <h2>How the studio works</h2>
+      <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Nothing goes on the site until you press Publish. Play around all you want.</span></div>
+      <button class="btn" id="tourBtn" type="button" style="align-self:flex-start">Show me around again</button>
+
+      <h3>1. Add pages</h3>
+      <ol>
+        <li>Pick a chapter on the left (or press <b>New chapter</b>).</li>
+        <li>Drag your page files onto the dotted box, or click it and choose them.</li>
+        <li>Name files with numbers (<code>page_001.png</code>, <code>page_002.png</code>) and they land in the right order on their own.</li>
+        <li>Pages are made smaller and saved as WEBP automatically so the site stays fast. Your originals are not touched.</li>
+      </ol>
+
+      <h3>2. Put them in order</h3>
+      <ul>
+        <li>Drag a page card to a new spot. A red line shows where it will land.</li>
+        <li>Or select a page and use <b>Move earlier</b> and <b>Move later</b> on the right.</li>
+      </ul>
+
+      <h3>3. Line a page up</h3>
+      <ul>
+        <li>Click a page. The big preview on the right is exactly how readers see it.</li>
+        <li><b>Fit whole page</b> shows all of your art with bars if it is not 4:3. <b>Fill frame</b> crops to fill. <b>Stretch</b> squashes to fit.</li>
+        <li>Drag the art inside the preview to move it. Scroll on it (or use the slider) to zoom. The red cross shows the middle.</li>
+        <li>Use the arrow pad for tiny nudges, <b>Center</b> to snap back, and <b>Reset</b> to undo all alignment on that page.</li>
+        <li>Turn on <b>Two page spread</b> for extra wide art. It shows twice as wide.</li>
+        <li><b>Use on every page</b> copies the fit and background to the whole chapter.</li>
+      </ul>
+
+      <h3>4. Swap a rough for the final</h3>
+      <p>Select the page and press <b>Replace image</b>. It keeps its spot in the chapter.</p>
+
+      <h3>5. Preview, then publish</h3>
+      <ol>
+        <li>Press <b>Preview</b> to read the chapter in the real reader. Try the phone views.</li>
+        <li>Press <b>Publish</b>. You will see a list of what is changing. Press <b>Publish now</b>.</li>
+        <li>The site updates in about a minute. The studio tells you when it is live.</li>
+      </ol>
+      <p class="tip">Made a mistake? <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes (<kbd>Cmd</kbd> + <kbd>Z</kbd> on a Mac). Before publishing you can also throw away all changes in Settings.</p>
+
+      <h3>Videos</h3>
+      <p>Paste a YouTube link in the Videos tab, give it a title and press Add. Star the one that should play first.</p>
+
+      <h3>Keyboard</h3>
+      <ul>
+        <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> pick the previous or next page</li>
+        <li><kbd>Delete</kbd> removes the selected page (undo brings it back)</li>
+        <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> redo</li>
+        <li><kbd>P</kbd> opens the preview</li>
+      </ul>
+
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><b>"Your login has expired"</b>: the GitHub key ran out. Ask Kyle to set up your login again.</li>
+        <li><b>"Someone else published"</b>: Kyle changed the site while you were working. Choose whether to keep yours or load theirs.</li>
+        <li><b>Pages look old on the site</b>: wait a minute and refresh. Pages are cached for a short time.</li>
+        <li>Anything else: download a backup in Settings and send it to Kyle.</li>
+      </ul>
+    </div></div>
+  </main>
+</div>
+
+<!-- preview -->
+<div id="preview" hidden>
+  <div class="pbar">
+    <b>Preview</b><span class="hint" style="color:#b3ab9b">This is exactly what readers will see.</span>
+    <div style="flex:1"></div>
+    <div class="seg" role="group" aria-label="Device">
+      <button type="button" data-dev="desk" aria-pressed="true">Computer</button>
+      <button type="button" data-dev="phone-l" aria-pressed="false">Phone sideways</button>
+      <button type="button" data-dev="phone-p" aria-pressed="false">Phone upright</button>
+    </div>
+    <button class="btn small" id="closePreview" type="button">Close preview</button>
+  </div>
+  <div class="pstage"><div class="device" id="device"><div id="pReader" style="width:100%;height:100%"></div></div></div>
+</div>
+
+<div id="dlgRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="assets/reader.js"></script>
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   SETTINGS: change these if the repository moves
+   ===================================================================== */
+const CONFIG = {
+  owner: 'kylewilson2402',
+  repo: 'Mind-of-their-own',
+  branch: 'main',
+  contentPath: 'content/comic.json',
+  keysPath: 'content/studio-keys.json',
+  maxImageSide: 2880,
+  pbkdf2Iterations: 600000
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(_) { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} }, del(k){ try { localStorage.removeItem(k); } catch(_) {} } };
+const ss = { get(k){ try { return JSON.parse(sessionStorage.getItem(k)); } catch(_) { return null; } }, set(k,v){ try { sessionStorage.setItem(k, JSON.stringify(v)); } catch(_) {} }, del(k){ try { sessionStorage.removeItem(k); } catch(_) {} } };
+const ICON = {
+  up: '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', right: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  dot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>', trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  swap: '<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>', reset: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2L4 8"/><path d="M4 3v5h5"/></svg>',
+  rotL: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', rotR: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>', plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* =====================================================================
+   CRYPTO: the GitHub key is locked with the person's password
+   ===================================================================== */
+const b64 = { enc: buf => btoa(String.fromCharCode(...new Uint8Array(buf))), dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+async function deriveKey(password, salt, iterations){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lockToken(token, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, CONFIG.pbkdf2Iterations);
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(token));
+  return { salt: b64.enc(salt), iv: b64.enc(iv), data: b64.enc(data), iter: CONFIG.pbkdf2Iterations };
+}
+async function unlockToken(entry, password){
+  const key = await deriveKey(password, b64.dec(entry.salt), entry.iter || CONFIG.pbkdf2Iterations);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(entry.iv) }, key, b64.dec(entry.data));
+  return new TextDecoder().decode(plain);
+}
+
+/* =====================================================================
+   GITHUB
+   ===================================================================== */
+let session = null; // { token, name, login }
+class GHError extends Error { constructor(msg, status){ super(msg); this.status = status; } }
+async function gh(path, opts = {}){
+  const res = await fetch('https://api.github.com' + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Authorization': 'Bearer ' + (opts.token || session.token) },
+      opts.body ? { 'Content-Type': 'application/json' } : {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    cache: 'no-store'
+  });
+  if (res.status === 404 && opts.allow404) return null;
+  if (!res.ok) {
+    let m = ''; try { m = (await res.json()).message || ''; } catch(_) {}
+    if (res.status === 401) throw new GHError('Your login has expired or the key is wrong. Ask Kyle to set up your login again.', 401);
+    if (res.status === 403 && /rate limit/i.test(m)) throw new GHError('GitHub is asking us to slow down. Wait a few minutes and try again.', 403);
+    if (res.status === 403 || res.status === 404) throw new GHError('This key is not allowed to save to the website. Check that it has Contents: Read and write for ' + CONFIG.repo + '.', res.status);
+    if (res.status === 409 || res.status === 422) throw new GHError('GitHub could not save because the site changed at the same moment. Press Try again.', res.status);
+    throw new GHError('GitHub said: ' + (m || res.statusText) + ' (' + res.status + ')', res.status);
+  }
+  return res.status === 204 ? null : res.json();
+}
+const R = p => `/repos/${CONFIG.owner}/${CONFIG.repo}${p}`;
+const decodeB64Utf8 = s => new TextDecoder().decode(b64.dec(s.replace(/\s/g, '')));
+const encodeUtf8B64 = s => { const bytes = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+async function getFile(path, token){
+  const f = await gh(R(`/contents/${path}?ref=${CONFIG.branch}`), { token, allow404: true });
+  if (!f) return null;
+  return { sha: f.sha, text: decodeB64Utf8(f.content || '') };
+}
+async function verifyToken(token){
+  const user = await gh('/user', { token }).catch(e => { if (e.status === 401) throw new GHError('That GitHub key did not work. Copy it again and paste the whole thing.', 401); throw e; });
+  const repo = await gh(R(''), { token });
+  if (repo.permissions && repo.permissions.push === false) throw new GHError('This key can read the site but not save to it. Give it Contents: Read and write.', 403);
+  return user.login;
+}
+function blobToB64(blob){ return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); }); }
+
+/* =====================================================================
+   LOCAL DRAFT STORAGE (IndexedDB) so nothing is lost if the tab closes
+   ===================================================================== */
+const DB = (() => {
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('moto-studio', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('blobs'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }).catch(() => null);
+    return dbp;
+  }
+  async function tx(store, mode, fn){
+    const db = await open(); if (!db) return null;
+    return new Promise((res, rej) => { const t = db.transaction(store, mode); const out = fn(t.objectStore(store)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); });
+  }
+  return {
+    get: (k) => tx('kv', 'readonly', s => s.get(k)),
+    set: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)),
+    del: (k) => tx('kv', 'readwrite', s => s.delete(k)),
+    putBlob: (k, b) => tx('blobs', 'readwrite', s => s.put(b, k)),
+    getBlob: (k) => tx('blobs', 'readonly', s => s.get(k)),
+    clearBlobs: () => tx('blobs', 'readwrite', s => s.clear()),
+    allBlobKeys: () => tx('blobs', 'readonly', s => s.getAllKeys())
+  };
+})();
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S = {
+  base: null,        // live comic.json as last loaded
+  baseSha: null,     // its git sha, to spot someone else publishing
+  draft: null,       // working copy
+  blobs: new Map(),  // pageId -> Blob for pages not yet published
+  urls: new Map(),   // pageId or src -> object URL
+  chId: null, pageId: null,
+  undo: [], redo: [],
+  tab: 'pages'
+};
+const ch = () => S.draft.chapters.find(c => c.id === S.chId) || S.draft.chapters[0];
+const page = () => { const c = ch(); return c && c.pages.find(p => p.id === S.pageId); };
+function srcFor(p){
+  if (p.local) {
+    if (!S.urls.has(p.id) && S.blobs.has(p.id)) S.urls.set(p.id, URL.createObjectURL(S.blobs.get(p.id)));
+    return S.urls.get(p.id) || '';
+  }
+  return S.urls.get(p.src) || p.src;   // freshly published pages keep their local copy until the site rebuilds
+}
+function emptyComic(){
+  return { version: 1, updated: new Date().toISOString(), series: { title: 'Mind of Their Own', tagline: 'Human made products. No humans left.', creator: 'Brandasund Peterson', direction: 'ltr', pageRatio: '4:3' }, chapters: [], videos: [] };
+}
+
+/* change tracking + undo */
+function commit(label, mutate, opts = {}){
+  S.undo.push(JSON.stringify(S.draft)); if (S.undo.length > 80) S.undo.shift();
+  S.redo = [];
+  mutate();
+  afterChange(opts);
+}
+function afterChange(opts = {}){
+  saveDraftSoon();
+  updateStatus();
+  if (!opts.quiet) render();
+}
+function undo(){ if (!S.undo.length) return; S.redo.push(JSON.stringify(S.draft)); S.draft = JSON.parse(S.undo.pop()); fixSelection(); afterChange(); toast('Undone'); }
+function redo(){ if (!S.redo.length) return; S.undo.push(JSON.stringify(S.draft)); S.draft = JSON.parse(S.redo.pop()); fixSelection(); afterChange(); toast('Redone'); }
+function fixSelection(){
+  if (!S.draft.chapters.some(c => c.id === S.chId)) S.chId = S.draft.chapters[0] && S.draft.chapters[0].id;
+  const c = ch(); if (c && !c.pages.some(p => p.id === S.pageId)) S.pageId = c.pages[0] && c.pages[0].id;
+}
+
+/* human readable list of what is about to change */
+function changes(){
+  const out = [], b = S.base, d = S.draft;
+  const bc = new Map(b.chapters.map(c => [c.id, c]));
+  d.chapters.forEach(c => {
+    const o = bc.get(c.id);
+    if (!o) { out.push(`New chapter: ${c.title || 'Untitled'} (${c.pages.length} pages${c.published === false ? ', hidden' : ''})`); return; }
+    const bits = [];
+    if (o.title !== c.title || o.number !== c.number || o.blurb !== c.blurb || o.color !== c.color) bits.push('details edited');
+    if ((o.published !== false) !== (c.published !== false)) bits.push(c.published === false ? 'now hidden' : 'now visible');
+    const op = new Map(o.pages.map(p => [p.id, p])), cp = new Set(c.pages.map(p => p.id));
+    const added = c.pages.filter(p => !op.has(p.id)).length, removed = o.pages.filter(p => !cp.has(p.id)).length;
+    const keep = c.pages.filter(p => op.has(p.id));
+    const replaced = keep.filter(p => p.local || op.get(p.id).src !== p.src).length;
+    const tweaked = keep.filter(p => { const q = op.get(p.id); return ['fit','zoom','x','y','rot','bg','spread','alt'].some(k => q[k] !== p[k]); }).length;
+    const orderB = o.pages.filter(p => cp.has(p.id)).map(p => p.id).join(), orderD = keep.map(p => p.id).join();
+    if (added) bits.push(`${added} new ${added === 1 ? 'page' : 'pages'}`);
+    if (removed) bits.push(`${removed} ${removed === 1 ? 'page' : 'pages'} removed`);
+    if (replaced) bits.push(`${replaced} ${replaced === 1 ? 'image' : 'images'} replaced`);
+    if (tweaked) bits.push(`${tweaked} ${tweaked === 1 ? 'page' : 'pages'} lined up differently`);
+    if (orderB !== orderD) bits.push('pages reordered');
+    if (bits.length) out.push(`Chapter ${c.number}: ${c.title} (${bits.join(', ')})`);
+  });
+  b.chapters.forEach(c => { if (!d.chapters.some(x => x.id === c.id)) out.push(`Chapter deleted: ${c.title}`); });
+  if (b.chapters.map(c => c.id).filter(id => d.chapters.some(x => x.id === id)).join() !== d.chapters.map(c => c.id).filter(id => bc.has(id)).join()) out.push('Chapters reordered');
+  if (JSON.stringify(b.videos || []) !== JSON.stringify(d.videos || [])) out.push('Videos updated');
+  if ((b.series || {}).direction !== (d.series || {}).direction) out.push('Reading direction changed to ' + (d.series.direction === 'rtl' ? 'right to left' : 'left to right'));
+  if ((b.series || {}).tagline !== (d.series || {}).tagline) out.push('Tagline changed');
+  return out;
+}
+function updateStatus(){
+  const n = S.draft ? changes().length : 0;
+  const st = $('#status');
+  st.className = 'pill' + (n ? ' dirty' : '');
+  st.textContent = n ? `${n} unpublished ${n === 1 ? 'change' : 'changes'}` : 'Site is up to date';
+  $('#publishBtn').disabled = !n;
+  $('#undoBtn').disabled = !S.undo.length; $('#redoBtn').disabled = !S.redo.length;
+}
+let saveT = 0;
+function saveDraftSoon(){
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try {
+      if (changes().length) await DB.set('draft', { draft: S.draft, baseSha: S.baseSha, savedAt: Date.now(), by: session && session.name });
+      else await DB.del('draft');
+    } catch (_) {}
+  }, 500);
+}
+
+/* =====================================================================
+   LOGIN + SETUP
+   ===================================================================== */
+let keys = { users: [] }, chosen = null;
+async function loadKeys(){
+  try {
+    const r = await fetch(CONFIG.keysPath + '?v=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) keys = await r.json();
+  } catch (_) {}
+  if (!keys.users) keys.users = [];
+  const list = $('#whoList');
+  list.innerHTML = keys.users.map(u => `<button type="button" data-name="${esc(u.name)}" aria-pressed="false">${esc(u.name)}</button>`).join('');
+  const last = ls.get('studio-last-name');
+  const pick = keys.users.find(u => u.name === last) || keys.users[0];
+  if (pick) choose(pick.name);
+  if (!keys.users.length) { showSetup(true); }
+}
+function choose(name){ chosen = name; $$('#whoList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.name === name)); }
+$('#whoList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choose(b.dataset.name); $('#pw').focus(); } });
+function showSetup(first){
+  $('#loginForm').hidden = true; $('#setupForm').hidden = false;
+  $('#toLogin').hidden = !!first && !keys.users.length;
+  $('#sToken').focus();
+}
+$('#toSetup').onclick = () => showSetup(false);
+$('#toLogin').onclick = () => { $('#setupForm').hidden = true; $('#loginForm').hidden = false; };
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#loginErr'); err.hidden = true;
+  const entry = keys.users.find(u => u.name === chosen);
+  if (!entry) { err.textContent = 'Pick your name first.'; err.hidden = false; return; }
+  const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Unlocking...';
+  try {
+    let token;
+    try { token = await unlockToken(entry, $('#pw').value); }
+    catch (_) { throw new GHError("That password didn't work. Try again, or ask Kyle to reset it."); }
+    const login = await verifyToken(token);
+    startSession({ token, name: entry.name, login }, $('#remember').checked);
+  } catch (ex) {
+    err.textContent = ex.message; err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Open the studio'; }
+});
+
+$('#setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#setupErr'); err.hidden = true;
+  const token = $('#sToken').value.trim(), name = $('#sName').value.trim(), pw = $('#sPw').value;
+  if (pw !== $('#sPw2').value) { err.textContent = 'The two passwords are different. Type them again.'; err.hidden = false; return; }
+  if (pw.length < 10) { err.textContent = 'Use at least 10 characters for the password.'; err.hidden = false; return; }
+  const btn = $('#setupBtn'); btn.disabled = true; btn.textContent = 'Checking the key...';
+  try {
+    const login = await verifyToken(token);
+    btn.textContent = 'Locking and saving...';
+    const entry = Object.assign({ name }, await lockToken(token, pw));
+    const cur = await getFile(CONFIG.keysPath, token);
+    const data = cur ? JSON.parse(cur.text) : { users: [] };
+    data.users = (data.users || []).filter(u => u.name.toLowerCase() !== name.toLowerCase());
+    data.users.push(entry);
+    await gh(R(`/contents/${CONFIG.keysPath}`), { token, method: 'PUT', body: {
+      message: `Studio: set up login for ${name}`, branch: CONFIG.branch,
+      content: encodeUtf8B64(JSON.stringify(data, null, 2) + '\n'), sha: cur ? cur.sha : undefined
+    }});
+    keys = data;
+    ls.set('studio-last-name', name);
+    toast(`Login for ${name} saved. It works on the live site in about a minute.`);
+    startSession({ token, name, login }, true);
+  } catch (ex) {
+    err.textContent = ex.message; err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Save this login'; }
+});
+
+function startSession(s, remember){
+  session = s;
+  ls.set('studio-last-name', s.name);
+  if (remember) ls.set('studio-session', s); else { ls.del('studio-session'); ss.set('studio-session', s); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#userName').textContent = 'Hi ' + s.name;
+  loadContent();
+}
+function signOut(){ ls.del('studio-session'); ss.del('studio-session'); location.reload(); }
+
+/* =====================================================================
+   LOAD
+   ===================================================================== */
+async function loadContent(){
+  setBusy('Loading the comic...');
+  try {
+    const f = await getFile(CONFIG.contentPath);
+    S.base = f ? JSON.parse(f.text) : emptyComic();
+    S.baseSha = f ? f.sha : null;
+  } catch (ex) {
+    if (ex.status === 401) { alertDialog('Signed out', ex.message, () => signOut()); return; }
+    alertDialog('Could not load the comic', ex.message + ' You can still look around, but publishing will not work until this is fixed.');
+    S.base = S.base || emptyComic();
+  }
+  S.base.chapters = S.base.chapters || []; S.base.videos = S.base.videos || [];
+  S.draft = clone(S.base);
+  // restore a saved draft
+  const saved = await DB.get('draft').catch(() => null);
+  if (saved && saved.draft) {
+    const keysInDb = await DB.allBlobKeys().catch(() => []) || [];
+    for (const k of keysInDb) { const b = await DB.getBlob(k); if (b) S.blobs.set(k, b); }
+    showDraftBanner(saved);
+  }
+  S.chId = S.draft.chapters[0] && S.draft.chapters[0].id;
+  fixSelection();
+  render(); updateStatus(); setBusy(null);
+  if (!ls.get('studio-tour-done')) setTimeout(startTour, 500);
+}
+function showDraftBanner(saved){
+  const el = $('#draftBanner');
+  const when = new Date(saved.savedAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  el.innerHTML = `<span class="grow">You have unpublished changes from ${esc(when)}${saved.by ? ' (by ' + esc(saved.by) + ')' : ''}.</span>
+    <button class="btn small dark" data-a="keep">Keep working on them</button><button class="btn small" data-a="drop">Start fresh</button>`;
+  el.hidden = false;
+  el.onclick = async e => {
+    const a = e.target.closest('button'); if (!a) return;
+    if (a.dataset.a === 'keep') {
+      S.draft = saved.draft;
+      if (saved.baseSha && S.baseSha && saved.baseSha !== S.baseSha) toast('Heads up: the site changed since these edits. Check them in Preview before publishing.', 7000);
+      S.draftBaseSha = saved.baseSha;
+    } else { await DB.del('draft'); await DB.clearBlobs(); S.blobs.clear(); }
+    el.hidden = true; fixSelection(); render(); updateStatus();
+  };
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  if (!S.draft) return;
+  renderChapters(); renderHead(); renderGrid(); renderInspector();
+  if (S.tab === 'videos') renderVideos();
+  if (S.tab === 'settings') renderSettings();
+}
+function renderChapters(){
+  $('#chList').innerHTML = S.draft.chapters.map(c => `<li><button data-ch="${esc(c.id)}" aria-current="${c.id === S.chId}">
+    <span class="n">${esc(c.number)}</span><span><b>${esc(c.title || 'Untitled')}</b><small>${c.pages.length} ${c.pages.length === 1 ? 'page' : 'pages'}</small></span>
+    <span class="vis ${c.published === false ? 'off' : ''}">${c.published === false ? 'Hidden' : 'Live'}</span></button></li>`).join('')
+    || '<li class="hint">No chapters yet. Press New chapter.</li>';
+}
+$('#chList').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; S.chId = b.dataset.ch; const c = ch(); S.pageId = c.pages[0] && c.pages[0].id; render(); });
+$('#addChapter').onclick = () => {
+  const n = S.draft.chapters.reduce((m, c) => Math.max(m, +c.number || 0), 0) + 1;
+  const id = 'ch' + String(n).padStart(2, '0') + (S.draft.chapters.some(c => c.id === 'ch' + String(n).padStart(2, '0')) ? '-' + Math.random().toString(36).slice(2, 5) : '');
+  commit('chapter', () => { S.draft.chapters.push({ id, number: n, title: 'Chapter ' + n, blurb: '', color: 'amber', published: false, pages: [] }); S.chId = id; S.pageId = null; });
+  toast('New chapter added. It stays hidden until you switch it on.');
+  setTimeout(() => { const t = $('#chTitle'); t && (t.focus(), t.select()); }, 50);
+};
+
+function renderHead(){
+  const c = ch(), head = $('#chHead');
+  if (!c) { head.innerHTML = '<div class="wide empty">Make your first chapter with the <b>New chapter</b> button.</div>'; $('#drop').hidden = true; return; }
+  $('#drop').hidden = false;
+  head.innerHTML = `
+    <div><label class="lbl" for="chNum">Number</label><input class="field" id="chNum" type="number" min="0" value="${esc(c.number)}"></div>
+    <div><label class="lbl" for="chTitle">Chapter title</label><input class="field" id="chTitle" value="${esc(c.title)}" maxlength="60"></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="chVis" ${c.published === false ? '' : 'checked'}> Show on site</label></div>
+    <div class="wide"><label class="lbl" for="chBlurb">Short description (shows on the chapter card)</label><input class="field" id="chBlurb" value="${esc(c.blurb || '')}" maxlength="200"></div>
+    <div class="wide row">
+      <span class="lbl" style="margin:0">Colour tag</span>
+      <div class="swatches" id="chColor">${['amber','teal','magenta'].map(k => `<button type="button" title="${k}" aria-label="${k}" aria-pressed="${c.color === k}" data-c="${k}" style="background:var(--${k})"></button>`).join('')}</div>
+      <span style="flex:1"></span>
+      <button class="btn small" id="chUp" title="Move chapter up">${ICON.up}Move up</button>
+      <button class="btn small danger" id="chDel">${ICON.trash}Delete chapter</button>
+    </div>`;
+  const bind = (id, key, cast) => { const el = $('#' + id); el.addEventListener('change', () => commit(key, () => { c[key] = cast ? cast(el.value) : el.value; })); };
+  bind('chNum', 'number', v => Math.max(0, parseInt(v, 10) || 0)); bind('chTitle', 'title'); bind('chBlurb', 'blurb');
+  $('#chVis').addEventListener('change', e => commit('vis', () => { c.published = e.target.checked; }));
+  $('#chColor').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) commit('color', () => { c.color = b.dataset.c; }); });
+  $('#chUp').onclick = () => { const i = S.draft.chapters.indexOf(c); if (i > 0) commit('order', () => { S.draft.chapters.splice(i, 1); S.draft.chapters.splice(i - 1, 0, c); }); };
+  $('#chDel').onclick = () => confirmDialog(`Delete "${c.title}"?`, `This removes the chapter and its ${c.pages.length} pages from the site when you publish. You can undo until then.`, 'Delete chapter', () => {
+    commit('delch', () => { S.draft.chapters = S.draft.chapters.filter(x => x !== c); S.chId = S.draft.chapters[0] && S.draft.chapters[0].id; S.pageId = null; fixSelection(); });
+  });
+}
+
+function badgeFor(p){
+  if (p.local && !S.base.chapters.some(c => c.pages.some(q => q.id === p.id))) return '<span class="badge new">NEW</span>';
+  const o = S.base.chapters.flatMap(c => c.pages).find(q => q.id === p.id);
+  if (!o) return '<span class="badge new">NEW</span>';
+  if (p.local || ['fit','zoom','x','y','rot','bg','spread','alt','src'].some(k => o[k] !== p[k])) return '<span class="badge">EDITED</span>';
+  return '';
+}
+function renderGrid(){
+  const c = ch(), grid = $('#grid');
+  if (!c) { grid.innerHTML = ''; return; }
+  if (!c.pages.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No pages in this chapter yet. Drop some in the box above.</div>'; return; }
+  grid.innerHTML = '';
+  c.pages.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'card' + (p.spread ? ' spread' : '');
+    b.draggable = true; b.dataset.id = p.id;
+    b.setAttribute('aria-current', p.id === S.pageId);
+    b.setAttribute('aria-label', `Page ${i + 1}${p.alt ? ': ' + p.alt : ''}`);
+    const th = document.createElement('div'); th.className = 'thumb';
+    th.appendChild(MotoReader.pageEl(p, srcFor(p)));
+    th.insertAdjacentHTML('beforeend', `<span class="num">${i + 1}</span>${badgeFor(p)}`);
+    b.appendChild(th);
+    b.insertAdjacentHTML('beforeend', `<span class="cap2">${esc(p.alt || p.fileName || 'Page ' + (i + 1))}</span>`);
+    grid.appendChild(b);
+  });
+}
+// select + drag to reorder
+const grid = $('#grid');
+grid.addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; S.pageId = b.dataset.id; renderGrid(); renderInspector(); });
+let dragId = null;
+grid.addEventListener('dragstart', e => { const b = e.target.closest('.card'); if (!b) return; dragId = b.dataset.id; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch(_) {} });
+grid.addEventListener('dragend', () => { dragId = null; $$('.card', grid).forEach(c => c.classList.remove('dragging', 'drop-before', 'drop-after')); });
+grid.addEventListener('dragover', e => {
+  if (!dragId) return; e.preventDefault();
+  const b = e.target.closest('.card'); $$('.card', grid).forEach(c => c.classList.remove('drop-before', 'drop-after'));
+  if (!b || b.dataset.id === dragId) return;
+  const r = b.getBoundingClientRect(); b.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after');
+});
+grid.addEventListener('drop', e => {
+  if (!dragId) return; e.preventDefault();
+  const b = e.target.closest('.card'); if (!b || b.dataset.id === dragId) return;
+  const before = b.classList.contains('drop-before'), c = ch(), id = dragId;
+  commit('reorder', () => {
+    const from = c.pages.findIndex(p => p.id === id); const [m] = c.pages.splice(from, 1);
+    let to = c.pages.findIndex(p => p.id === b.dataset.id); if (!before) to++;
+    c.pages.splice(to, 0, m); S.pageId = id;
+  });
+});
+function movePage(delta){
+  const c = ch(), i = c.pages.findIndex(p => p.id === S.pageId), j = i + delta;
+  if (i < 0 || j < 0 || j >= c.pages.length) return;
+  commit('move', () => { const [m] = c.pages.splice(i, 1); c.pages.splice(j, 0, m); });
+}
+
+/* ---------- uploads ---------- */
+const drop = $('#drop'), fileIn = $('#fileIn');
+drop.addEventListener('click', () => fileIn.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+fileIn.addEventListener('change', () => { addFiles([...fileIn.files]); fileIn.value = ''; });
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { if (dragId) return; e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { if (dragId) return; e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+// dropping files anywhere on the board also works
+$('.board').addEventListener('dragover', e => { if (!dragId && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+$('.board').addEventListener('drop', e => { if (!dragId && e.dataTransfer && e.dataTransfer.files.length && !drop.contains(e.target)) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
+
+const natural = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+async function processImage(file){
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch (_) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('bad')); im.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, CONFIG.maxImageSide / Math.max(w0, h0));
+  const w = Math.round(w0 * k), h = Math.round(h0 * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h);
+  let blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.9));
+  let ext = 'webp';
+  if (!blob || blob.type !== 'image/webp') { blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); ext = 'jpg'; }
+  if (file.size < blob.size && /webp|jpeg/.test(file.type) && k === 1) { blob = file; ext = file.type === 'image/webp' ? 'webp' : 'jpg'; }
+  return { blob, w, h, ext };
+}
+async function addFiles(files, replaceId){
+  files = files.filter(f => /^image\//.test(f.type));
+  if (!files.length) { toast('Those were not image files. Use PNG, JPG or WEBP.'); return; }
+  if (!ch()) { toast('Make a chapter first.'); return; }
+  files.sort(natural);
+  setBusy(`Getting ${files.length} ${files.length === 1 ? 'page' : 'pages'} ready...`);
+  const made = [];
+  for (let i = 0; i < files.length; i++) {
+    setBusy(`Getting page ${i + 1} of ${files.length} ready...`);
+    try {
+      const r = await processImage(files[i]);
+      const id = replaceId || uid('p-' + ch().id);
+      S.blobs.set(id, r.blob); S.urls.delete(id);
+      await DB.putBlob(id, r.blob).catch(() => {});
+      made.push({ id, w: r.w, h: r.h, ext: r.ext, name: files[i].name });
+    } catch (ex) { toast(`Could not read ${files[i].name}. Try saving it as PNG.`, 5000); }
+  }
+  setBusy(null);
+  if (!made.length) return;
+  const c = ch();
+  commit('add', () => {
+    if (replaceId) {
+      const p = c.pages.find(x => x.id === replaceId), m = made[0];
+      Object.assign(p, { local: true, ext: m.ext, w: m.w, h: m.h, fileName: m.name, src: p.src });
+      return;
+    }
+    made.forEach(m => {
+      const ratio = m.w / m.h;
+      c.pages.push({ id: m.id, local: true, ext: m.ext, src: '', w: m.w, h: m.h, fit: 'fit', zoom: 1, x: 0, y: 0, rot: 0, bg: '#000000', spread: ratio > 2.1, alt: '', fileName: m.name });
+    });
+    S.pageId = made[0].id;
+  });
+  toast(replaceId ? 'Image replaced. Alignment kept.' : `${made.length} ${made.length === 1 ? 'page' : 'pages'} added. Nothing is public until you publish.`);
+}
+
+/* ---------- inspector ---------- */
+function renderInspector(){
+  const box = $('#insp'), p = page(), c = ch();
+  if (!p) {
+    box.innerHTML = `<div class="insp-empty"><h2>Line up a page</h2><p class="hint" style="margin:0">Click any page on the left to move, zoom or swap it. The preview here matches the site exactly.</p>
+      <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Tip: name files page_001, page_002 and they land in order.</span></div></div>`;
+    return;
+  }
+  const i = c.pages.indexOf(p), ratio = p.w && p.h ? p.w / p.h : 4 / 3;
+  const target = p.spread ? 8 / 3 : 4 / 3, off = Math.abs(ratio - target) / target > 0.04;
+  const shape = r => { const k = [[4/3,'4:3'],[16/9,'16:9'],[3/2,'3:2'],[1,'square'],[8/3,'8:3'],[2,'2:1'],[3/4,'tall 3:4']].reduce((a, b) => Math.abs(b[0] - r) < Math.abs(a[0] - r) ? b : a); return k[1]; };
+  box.innerHTML = `
+    <div class="row" style="justify-content:space-between"><h2>Page ${i + 1} <span class="hint" style="font:400 15px var(--f-ui)">of ${c.pages.length}</span></h2>
+      <div class="row"><button class="btn small icon" id="pPrev" aria-label="Select previous page">${ICON.left}</button><button class="btn small icon" id="pNext" aria-label="Select next page">${ICON.right}</button></div></div>
+    <div class="aligner ${p.spread ? 'spread' : ''}" id="aligner" title="Drag to move, scroll to zoom"><div class="guides"></div></div>
+    <p class="hint" style="margin:-8px 0 0">Drag the art to move it. Scroll on it to zoom.</p>
+    ${off ? `<div class="warnbox">This image is ${shape(ratio)}, the reader frame is ${p.spread ? '8:3' : '4:3'}. <b>Fit whole page</b> adds bars, <b>Fill frame</b> crops the edges.</div>` : ''}
+    <div class="group"><span class="lbl">How it sits in the frame</span>
+      <div class="seg" role="group" aria-label="Fit">
+        <button type="button" data-fit="fit" aria-pressed="${p.fit === 'fit'}">Fit whole page</button>
+        <button type="button" data-fit="fill" aria-pressed="${p.fit === 'fill'}">Fill frame</button>
+        <button type="button" data-fit="stretch" aria-pressed="${p.fit === 'stretch'}">Stretch</button>
+      </div></div>
+    <div class="group"><span class="lbl">Zoom</span>
+      <div class="range"><button class="btn small icon" data-zoomstep="-0.05" aria-label="Zoom out">${ICON.minus}</button>
+        <input type="range" id="zoom" min="0.5" max="3" step="0.01" value="${p.zoom}" aria-label="Zoom">
+        <button class="btn small icon" data-zoomstep="0.05" aria-label="Zoom in">${ICON.plus}</button><output id="zoomOut">${Math.round(p.zoom * 100)}%</output></div></div>
+    <div class="group"><span class="lbl">Nudge</span>
+      <div class="row" style="gap:16px;align-items:flex-start">
+        <div class="nudge">
+          <span></span><button class="btn small" data-nudge="0,-1" aria-label="Nudge up">${ICON.up}</button><span></span>
+          <button class="btn small" data-nudge="-1,0" aria-label="Nudge left">${ICON.left}</button><button class="btn small" data-center="1" aria-label="Center" title="Center">${ICON.dot}</button><button class="btn small" data-nudge="1,0" aria-label="Nudge right">${ICON.right}</button>
+          <span></span><button class="btn small" data-nudge="0,1" aria-label="Nudge down">${ICON.down}</button><span></span>
+        </div>
+        <div class="group" style="flex:1;min-width:150px"><span class="lbl">Turn</span>
+          <div class="row"><button class="btn small" data-rot="-90">${ICON.rotL}90&deg;</button><button class="btn small" data-rot="90">${ICON.rotR}90&deg;</button></div>
+          <div class="range" style="grid-template-columns:1fr auto"><input type="range" id="rot" min="-15" max="15" step="0.25" value="${((p.rot + 180) % 90 + 90) % 90 > 45 ? 0 : 0}" aria-label="Straighten"><output id="rotOut">${(+p.rot || 0).toFixed(2).replace(/\.?0+$/, '')}&deg;</output></div>
+          <span class="hint" style="font-size:13px">Small slider straightens a crooked scan.</span>
+        </div>
+      </div></div>
+    <div class="group"><span class="lbl">Background behind the art</span>
+      <div class="swatches" id="bgSw">
+        ${[['#000000','Black'],['#ffffff','White'],['#efe8d8','Paper'],['#211d31','Dusk']].map(([v, n]) => `<button type="button" data-bg="${v}" title="${n}" aria-label="${n}" aria-pressed="${(p.bg || '').toLowerCase() === v}" style="background:${v}"></button>`).join('')}
+        <input type="color" id="bgPick" value="${/^#[0-9a-f]{6}$/i.test(p.bg) ? p.bg : '#000000'}" aria-label="Pick any colour">
+      </div></div>
+    <label class="toggle"><input type="checkbox" id="spread" ${p.spread ? 'checked' : ''}> Two page spread (twice as wide)</label>
+    <div class="group"><label class="lbl" for="alt">Describe this page (for readers who can&rsquo;t see it)</label><textarea class="field" id="alt" maxlength="300" placeholder="Peeps finds a bolt on the deck">${esc(p.alt || '')}</textarea></div>
+    <div class="group"><span class="lbl">Page actions</span>
+      <div class="row">
+        <button class="btn small" id="pUp">${ICON.left}Move earlier</button><button class="btn small" id="pDown">Move later${ICON.right}</button>
+        <button class="btn small" id="pReplace">${ICON.swap}Replace image</button>
+        <button class="btn small" id="pReset">${ICON.reset}Reset</button>
+        <button class="btn small" id="pAll">Use on every page</button>
+        <button class="btn small danger" id="pDel">${ICON.trash}Delete page</button>
+      </div></div>
+    <input type="file" id="replaceIn" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  paintAligner();
+  wireInspector(p, c, i);
+}
+function paintAligner(){
+  const p = page(), al = $('#aligner'); if (!p || !al) return;
+  const old = al.querySelector('.mr-page'); if (old) old.remove();
+  al.insertBefore(MotoReader.pageEl(p, srcFor(p)), al.firstChild);
+}
+// live updates while dragging or sliding: no re-render, single undo step on release
+let liveStart = null;
+function liveBegin(){ if (!liveStart) liveStart = JSON.stringify(S.draft); }
+function liveApply(fn){ const p = page(); fn(p); const img = $('#aligner img'); if (img) img.style.transform = MotoReader.pageTransform(p); const zo = $('#zoomOut'); if (zo) zo.textContent = Math.round(p.zoom * 100) + '%'; const ro = $('#rotOut'); if (ro) ro.innerHTML = (+p.rot).toFixed(2).replace(/\.?0+$/, '') + '&deg;'; }
+function liveEnd(){
+  if (!liveStart) return;
+  if (liveStart !== JSON.stringify(S.draft)) { S.undo.push(liveStart); S.redo = []; afterChange({ quiet: true }); renderGrid(); }
+  liveStart = null;
+}
+function wireInspector(p, c, i){
+  const set = (k, v) => commit(k, () => { p[k] = v; });
+  $('#pPrev').onclick = () => { if (i > 0) { S.pageId = c.pages[i - 1].id; renderGrid(); renderInspector(); } };
+  $('#pNext').onclick = () => { if (i < c.pages.length - 1) { S.pageId = c.pages[i + 1].id; renderGrid(); renderInspector(); } };
+  $$('[data-fit]').forEach(b => b.onclick = () => set('fit', b.dataset.fit));
+  const zoom = $('#zoom');
+  zoom.addEventListener('input', () => { liveBegin(); liveApply(q => q.zoom = +zoom.value); });
+  zoom.addEventListener('change', liveEnd);
+  $$('[data-zoomstep]').forEach(b => b.onclick = () => set('zoom', Math.min(3, Math.max(.5, +(p.zoom + +b.dataset.zoomstep).toFixed(2)))));
+  $$('[data-nudge]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.nudge.split(',').map(Number); commit('nudge', () => { p.x = +((p.x || 0) + dx * .01).toFixed(3); p.y = +((p.y || 0) + dy * .01).toFixed(3); }); });
+  $('[data-center]').onclick = () => commit('center', () => { p.x = 0; p.y = 0; });
+  $$('[data-rot]').forEach(b => b.onclick = () => set('rot', (((p.rot || 0) + +b.dataset.rot + 540) % 360) - 180));
+  const rot = $('#rot');
+  const base90 = Math.round((p.rot || 0) / 90) * 90;
+  rot.value = ((p.rot || 0) - base90).toFixed(2);
+  rot.addEventListener('input', () => { liveBegin(); liveApply(q => q.rot = +(base90 + +rot.value).toFixed(2)); });
+  rot.addEventListener('change', liveEnd);
+  $('#bgSw').addEventListener('click', e => { const b = e.target.closest('[data-bg]'); if (b) set('bg', b.dataset.bg); });
+  $('#bgPick').addEventListener('change', e => set('bg', e.target.value));
+  $('#spread').addEventListener('change', e => set('spread', e.target.checked));
+  $('#alt').addEventListener('change', e => commit('alt', () => { p.alt = e.target.value.trim(); }, {}));
+  $('#pUp').onclick = () => movePage(-1); $('#pDown').onclick = () => movePage(1);
+  $('#pReplace').onclick = () => $('#replaceIn').click();
+  $('#replaceIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) addFiles([f], p.id); });
+  $('#pReset').onclick = () => commit('reset', () => Object.assign(p, { fit: 'fit', zoom: 1, x: 0, y: 0, rot: 0, bg: '#000000' }));
+  $('#pAll').onclick = () => confirmDialog('Use these settings on every page?', `Every page in "${c.title}" gets "${p.fit === 'fit' ? 'Fit whole page' : p.fit === 'fill' ? 'Fill frame' : 'Stretch'}", ${Math.round(p.zoom * 100)}% zoom and this background. Position and turning stay as they are on each page.`, 'Apply to all', () => {
+    commit('all', () => c.pages.forEach(q => { q.fit = p.fit; q.zoom = p.zoom; q.bg = p.bg; }));
+  });
+  $('#pDel').onclick = () => deletePage();
+  // drag + wheel on the aligner
+  const al = $('#aligner');
+  let d = null;
+  al.addEventListener('pointerdown', e => { if (e.button > 0) return; al.setPointerCapture(e.pointerId); al.classList.add('moving'); liveBegin(); d = { x: e.clientX, y: e.clientY, px: p.x || 0, py: p.y || 0, w: al.clientWidth, h: al.clientHeight }; });
+  al.addEventListener('pointermove', e => {
+    if (!d) return;
+    let nx = d.px + (e.clientX - d.x) / d.w, ny = d.py + (e.clientY - d.y) / d.h;
+    if (Math.abs(nx) < .012) nx = 0; if (Math.abs(ny) < .012) ny = 0; // snap to center
+    liveApply(q => { q.x = +nx.toFixed(4); q.y = +ny.toFixed(4); });
+  });
+  const up = () => { if (!d) return; d = null; al.classList.remove('moving'); liveEnd(); };
+  al.addEventListener('pointerup', up); al.addEventListener('pointercancel', up);
+  let wheelT = 0;
+  al.addEventListener('wheel', e => {
+    e.preventDefault(); liveBegin();
+    liveApply(q => { q.zoom = Math.min(3, Math.max(.5, +(q.zoom * (e.deltaY < 0 ? 1.04 : 1 / 1.04)).toFixed(3))); });
+    $('#zoom').value = p.zoom;
+    clearTimeout(wheelT); wheelT = setTimeout(liveEnd, 350);
+  }, { passive: false });
+}
+function deletePage(){
+  const c = ch(), p = page(); if (!p) return;
+  const i = c.pages.indexOf(p);
+  commit('delete', () => { c.pages.splice(i, 1); S.pageId = (c.pages[i] || c.pages[i - 1] || {}).id; });
+  toast(`Page ${i + 1} removed.`, 6000, 'Undo', undo);
+}
+
+/* ---------- videos ---------- */
+function ytId(url){
+  url = String(url).trim();
+  if (/^[\w-]{11}$/.test(url)) return url;
+  const m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function renderVideos(){
+  const vids = S.draft.videos;
+  $('#vList').innerHTML = vids.length ? vids.map((v, i) => `<div class="vrow" data-i="${i}">
+      <img src="https://i.ytimg.com/vi/${esc(v.youtube)}/hqdefault.jpg" alt="">
+      <div class="meta"><input class="field" data-k="title" value="${esc(v.title)}" aria-label="Title" maxlength="80"><input class="field" data-k="label" value="${esc(v.label || '')}" aria-label="Small label" placeholder="Small label" maxlength="40"></div>
+      <div class="actions">
+        <button class="btn small ${v.featured ? 'on' : ''}" data-a="star" title="Plays first">${ICON.star}${v.featured ? 'Plays first' : 'Play first'}</button>
+        <button class="btn small icon" data-a="up" aria-label="Move up">${ICON.up}</button>
+        <button class="btn small icon" data-a="down" aria-label="Move down">${ICON.down}</button>
+        <button class="btn small icon danger" data-a="del" aria-label="Remove video">${ICON.trash}</button>
+      </div></div>`).join('') : '<p class="hint" style="margin:0">No videos yet.</p>';
+}
+$('#vForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = ytId($('#vUrl').value);
+  if (!id) { $('#vErr').textContent = "That doesn't look like a YouTube link. Copy it from the Share button on YouTube."; return; }
+  $('#vErr').textContent = '';
+  commit('video', () => S.draft.videos.push({ id: uid('v'), title: $('#vTitle').value.trim(), label: $('#vLabel').value.trim(), youtube: id, featured: !S.draft.videos.length }));
+  e.target.reset(); toast('Video added. Publish to put it on the site.');
+});
+$('#vList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = +b.closest('.vrow').dataset.i, v = S.draft.videos;
+  commit('video', () => {
+    if (b.dataset.a === 'star') v.forEach((x, j) => x.featured = j === i);
+    if (b.dataset.a === 'up' && i > 0) v.splice(i - 1, 0, v.splice(i, 1)[0]);
+    if (b.dataset.a === 'down' && i < v.length - 1) v.splice(i + 1, 0, v.splice(i, 1)[0]);
+    if (b.dataset.a === 'del') { v.splice(i, 1); if (v.length && !v.some(x => x.featured)) v[0].featured = true; }
+  });
+});
+$('#vList').addEventListener('change', e => { const f = e.target.closest('[data-k]'); if (!f) return; const i = +f.closest('.vrow').dataset.i; commit('video', () => { S.draft.videos[i][f.dataset.k] = f.value.trim(); }); });
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $$('#dirSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === (S.draft.series.direction || 'ltr')));
+  $('#tagline').value = S.draft.series.tagline || '';
+}
+$('#dirSeg').addEventListener('click', e => { const b = e.target.closest('[data-dir]'); if (b) commit('dir', () => { S.draft.series.direction = b.dataset.dir; }); });
+$('#tagline').addEventListener('change', e => commit('tag', () => { S.draft.series.tagline = e.target.value.trim(); }));
+$('#backupBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S.draft, null, 2)], { type: 'application/json' }));
+  a.download = 'moto-comic-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+};
+$('#discardBtn').onclick = () => confirmDialog('Throw away unpublished changes?', 'Everything you changed since the last publish goes back to how the site is now. This cannot be undone.', 'Throw them away', async () => {
+  S.draft = clone(S.base); S.undo = []; S.redo = []; await DB.del('draft'); await DB.clearBlobs(); S.blobs.clear(); fixSelection(); render(); updateStatus(); toast('Back to the live version.');
+});
+$('#signOutBtn').onclick = () => { if (changes().length) toast('Your unpublished changes stay saved on this computer.', 3000); setTimeout(signOut, changes().length ? 1200 : 0); };
+
+/* ---------- tabs ---------- */
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+function showTab(t){
+  S.tab = t;
+  $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  $$('.view').forEach(v => v.hidden = v.dataset.view !== t);
+  render();
+}
+
+/* =====================================================================
+   PREVIEW (the real reader, fed with the draft)
+   ===================================================================== */
+let pReader = null;
+function openPreview(){
+  const chapters = S.draft.chapters.filter(c => c.pages.length && (c.published !== false || c.id === S.chId));
+  if (!chapters.length) { toast('Add some pages first, then preview.'); return; }
+  $('#preview').hidden = false;
+  const c = ch(), start = c && c.pages.length ? c.id : chapters[0].id;
+  const pi = c ? Math.max(0, c.pages.findIndex(p => p.id === S.pageId)) : 0;
+  if (pReader) pReader.destroy();
+  pReader = MotoReader.mount($('#pReader'), { chapters, direction: S.draft.series.direction, chapterId: start, page: pi, resolveSrc: srcFor, onClose: closePreview });
+  pReader.focus();
+}
+function closePreview(){ $('#preview').hidden = true; if (pReader) { pReader.destroy(); pReader = null; } }
+$('#previewBtn').onclick = openPreview;
+$('#closePreview').onclick = closePreview;
+$('#preview .seg').addEventListener('click', e => {
+  const b = e.target.closest('[data-dev]'); if (!b) return;
+  $$('#preview [data-dev]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#device').className = 'device ' + (b.dataset.dev === 'desk' ? '' : b.dataset.dev);
+});
+
+/* =====================================================================
+   PUBLISH
+   ===================================================================== */
+$('#publishBtn').onclick = () => {
+  const list = changes();
+  if (!list.length) return;
+  const newCount = S.draft.chapters.flatMap(c => c.pages).filter(p => p.local).length;
+  dialog(`<h2>Publish to the site?</h2>
+    <p style="margin:0">Here is what will change:</p>
+    <ul class="changes">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${S.draft.chapters.some(c => c.published === false && c.pages.length) ? '<p class="note" style="margin:0">Hidden chapters are saved but readers will not see them.</p>' : ''}
+    <div><label class="lbl" for="pubNote">Note for the history (optional)</label><input class="field" id="pubNote" placeholder="Added pages 7 to 9" maxlength="100"></div>
+    <div class="actions"><button class="btn" data-close>Not yet</button><button class="btn red" id="goPublish">Publish now${newCount ? ` (${newCount} ${newCount === 1 ? 'image' : 'images'} to upload)` : ''}</button></div>`,
+  root => { $('#goPublish', root).onclick = () => publish($('#pubNote', root).value.trim()); });
+};
+
+async function publish(note, force){
+  const steps = [['check', 'Checking the site'], ['upload', 'Uploading images'], ['save', 'Saving the comic'], ['live', 'Waiting for the site to update']];
+  const root = dialog(`<h2>Publishing&hellip;</h2><ul class="progress">${steps.map(([k, t]) => `<li data-s="${k}">${t}</li>`).join('')}</ul><p class="hint" id="pubMsg" style="margin:0">Keep this tab open until it says done.</p><div class="actions" id="pubActions"></div>`, null, { locked: true });
+  const step = (k, cls, text) => { const li = $(`[data-s="${k}"]`, root); li.className = cls; if (text) li.textContent = text; };
+  const $st = $('#status'); $st.className = 'pill busy'; $st.textContent = 'Publishing...';
+  let current = 'check';
+  try {
+    step('check', 'doing');
+    const ref = await gh(R(`/git/ref/heads/${CONFIG.branch}`));
+    const headSha = ref.object.sha;
+    const head = await gh(R(`/git/commits/${headSha}`));
+    const live = await getFile(CONFIG.contentPath);
+    const liveSha = live ? live.sha : null;
+    const startedFrom = S.draftBaseSha || S.baseSha;
+    if (!force && liveSha !== startedFrom) {
+      closeDialog();
+      const who = await lastAuthor().catch(() => 'someone');
+      dialog(`<h2>Someone else published</h2><p style="margin:0">${esc(who)} put changes on the site while you were working. If you publish now, yours replace theirs.</p>
+        <div class="actions"><button class="btn" id="loadTheirs">Load their version (lose my changes)</button><button class="btn red" id="useMine">Publish mine anyway</button></div>`,
+        r => {
+          $('#loadTheirs', r).onclick = async () => { closeDialog(); await DB.del('draft'); S.undo = []; S.redo = []; S.draftBaseSha = null; await loadContent(); toast('Loaded the latest version from the site.'); };
+          $('#useMine', r).onclick = () => { closeDialog(); publish(note, true); };
+        });
+      updateStatus(); return;
+    }
+    step('check', 'done');
+
+    current = 'upload'; step('upload', 'doing');
+    const out = clone(S.draft);
+    const tree = [];
+    const localPages = out.chapters.flatMap(c => c.pages.map(p => ({ c, p }))).filter(x => x.p.local);
+    let n = 0;
+    const published = new Map(); // repo path -> page id (to keep previews working until the site rebuilds)
+    for (const { c, p } of localPages) {
+      n++; step('upload', 'doing', `Uploading images (${n} of ${localPages.length})`);
+      const blob = S.blobs.get(p.id);
+      if (!blob) throw new Error(`The image for page "${p.fileName || p.id}" is missing on this computer. Remove that page or add it again.`);
+      const sha = (await gh(R('/git/blobs'), { method: 'POST', body: { content: await blobToB64(blob), encoding: 'base64' } })).sha;
+      const path = `comic/${c.id}/${p.id}-${Date.now().toString(36)}.${p.ext || 'webp'}`;
+      tree.push({ path, mode: '100644', type: 'blob', sha });
+      published.set(path, p.id);
+      p.src = path;
+      delete p.local; delete p.ext;
+    }
+    out.chapters.forEach(c => c.pages.forEach(p => { delete p.fileName; delete p.local; delete p.ext; }));
+    step('upload', 'done', localPages.length ? `Uploaded ${localPages.length} ${localPages.length === 1 ? 'image' : 'images'}` : 'No new images');
+
+    current = 'save'; step('save', 'doing');
+    out.updated = new Date().toISOString();
+    // tidy away images that no page uses any more
+    const used = new Set(out.chapters.flatMap(c => c.pages.map(p => p.src)));
+    const liveJson = live ? JSON.parse(live.text) : { chapters: [] };
+    const old = new Set((liveJson.chapters || []).flatMap(c => (c.pages || []).map(p => p.src)).filter(s => /^comic\//.test(s) && !used.has(s)));
+    old.forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
+    tree.push({ path: CONFIG.contentPath, mode: '100644', type: 'blob', content: JSON.stringify(out, null, 2) + '\n' });
+    const newTree = await gh(R('/git/trees'), { method: 'POST', body: { base_tree: head.tree.sha, tree } });
+    const msg = (note || `Studio update: ${changes().slice(0, 3).join('; ')}`).slice(0, 200) + `\n\nPublished from the MOTO Creator Studio by ${session.name}.`;
+    const now = new Date().toISOString();
+    const newCommit = await gh(R('/git/commits'), { method: 'POST', body: { message: msg, tree: newTree.sha, parents: [headSha], author: { name: session.name + ' (MOTO Studio)', email: 'studio@mind-of-their-own.local', date: now } } });
+    await gh(R(`/git/refs/heads/${CONFIG.branch}`), { method: 'PATCH', body: { sha: newCommit.sha } });
+    step('save', 'done', 'Saved');
+
+    // keep local copies showing while the site rebuilds
+    published.forEach((pid, path) => { const b = S.blobs.get(pid); if (b) S.urls.set(path, URL.createObjectURL(b)); });
+    const fresh = await getFile(CONFIG.contentPath).catch(() => null);
+    S.base = out; S.baseSha = fresh ? fresh.sha : S.baseSha; S.draftBaseSha = null;
+    S.draft = clone(out); S.undo = []; S.redo = [];
+    await DB.del('draft'); await DB.clearBlobs();
+    fixSelection(); render(); updateStatus();
+
+    current = 'live'; step('live', 'doing', 'Waiting for the site to update (about a minute)');
+    $('#pubMsg', root).textContent = 'Your changes are saved. You can close this box, the site will catch up on its own.';
+    $('#pubActions', root).innerHTML = '<button class="btn" data-close>Close</button>';
+    $('#pubActions [data-close]', root).onclick = closeDialog;
+    const isLive = await waitForLive(out.updated, 180000);
+    if (!document.body.contains(root)) { toast(isLive ? 'Your changes are live on the site.' : 'Saved. The site should show your changes shortly.', 6000); return; }
+    if (isLive) {
+      step('live', 'done', 'Live on the site');
+      $('h2', root).textContent = 'Done. It\u2019s live!';
+      $('#pubMsg', root).textContent = 'Readers will see the new version now (they may need to refresh).';
+    } else {
+      step('live', 'done', 'Saved. The site is still catching up');
+      $('#pubMsg', root).textContent = 'GitHub is taking a little longer than usual. Your changes are safe and will show up soon.';
+    }
+    $('#pubActions', root).innerHTML = `<a class="btn" href="./#read" target="_blank" rel="noopener">View the site</a><button class="btn red" data-close>Back to the studio</button>`;
+    $('#pubActions [data-close]', root).onclick = closeDialog;
+  } catch (ex) {
+    step(current, 'fail');
+    updateStatus();
+    $('h2', root).textContent = 'That didn\u2019t work';
+    $('#pubMsg', root).textContent = (ex.message || String(ex)) + ' Nothing on the site was changed. Your work is still here.';
+    $('#pubActions', root).innerHTML = '<button class="btn" data-close>Close</button><button class="btn red" id="retry">Try again</button>';
+    $('#pubActions [data-close]', root).onclick = closeDialog;
+    $('#retry', root).onclick = () => { closeDialog(); publish(note, force); };
+    if (ex.status === 401) { $('#pubActions', root).innerHTML = '<button class="btn red" id="so">Sign in again</button>'; $('#so', root).onclick = signOut; }
+  }
+}
+async function lastAuthor(){
+  const c = await gh(R(`/commits?path=${encodeURIComponent(CONFIG.contentPath)}&per_page=1&sha=${CONFIG.branch}`));
+  return (c[0] && c[0].commit && c[0].commit.author && c[0].commit.author.name || 'Someone').replace(' (MOTO Studio)', '');
+}
+async function waitForLive(stamp, timeout){
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    await new Promise(r => setTimeout(r, 6000));
+    try { const r = await fetch(CONFIG.contentPath + '?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j.updated === stamp) return true; } } catch (_) {}
+  }
+  return false;
+}
+
+/* =====================================================================
+   DIALOGS, TOASTS, BUSY
+   ===================================================================== */
+function dialog(html, wire, opts = {}){
+  closeDialog();
+  const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'dlg';
+  ov.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`;
+  $('#dlgRoot').appendChild(ov);
+  $$('[data-close]', ov).forEach(b => b.onclick = closeDialog);
+  if (!opts.locked) ov.addEventListener('click', e => { if (e.target === ov) closeDialog(); });
+  wire && wire(ov);
+  const f = ov.querySelector('input, button.red, button'); f && f.focus();
+  return ov;
+}
+function closeDialog(){ const d = $('#dlg'); if (d) d.remove(); }
+function confirmDialog(title, text, okLabel, onOk){
+  dialog(`<h2>${esc(title)}</h2><p style="margin:0">${esc(text)}</p><div class="actions"><button class="btn" data-close>Cancel</button><button class="btn red" id="ok">${esc(okLabel)}</button></div>`,
+    r => { $('#ok', r).onclick = () => { closeDialog(); onOk(); }; });
+}
+function alertDialog(title, text, after){ dialog(`<h2>${esc(title)}</h2><p style="margin:0">${esc(text)}</p><div class="actions"><button class="btn red" id="ok">OK</button></div>`, r => { $('#ok', r).onclick = () => { closeDialog(); after && after(); }; }); }
+let toastT = 0;
+function toast(msg, ms = 3200, actionLabel, action){
+  const root = $('#toastRoot'); clearTimeout(toastT);
+  root.innerHTML = `<div class="toast" role="status">${esc(msg)}${actionLabel ? `<button class="btn small ghost" id="toastAct">${esc(actionLabel)}</button>` : ''}</div>`;
+  if (actionLabel) $('#toastAct').onclick = () => { root.innerHTML = ''; action(); };
+  toastT = setTimeout(() => root.innerHTML = '', ms);
+}
+function setBusy(msg){
+  const st = $('#status');
+  if (msg) { st.className = 'pill busy'; st.textContent = msg; } else updateStatus();
+}
+
+/* =====================================================================
+   TOUR (first visit)
+   ===================================================================== */
+const TOUR = [
+  ['[data-tour=drop]', 'Add pages', 'Drop your page files here. They sort themselves by the number in the file name.'],
+  ['[data-tour=grid]', 'Your chapter', 'Every page in reading order. Click one to edit it, drag it to move it.'],
+  ['[data-tour=insp]', 'Line it up', 'The preview here is exactly what readers see. Drag to move, scroll to zoom.'],
+  ['[data-tour=preview]', 'Check it', 'Read the whole chapter in the real reader, on a computer or phone view.'],
+  ['[data-tour=publish]', 'Go live', 'Nothing is public until you press this. Then the site updates in about a minute.']
+];
+function startTour(){
+  if (S.tab !== 'pages') showTab('pages');
+  let i = 0;
+  const ring = document.createElement('div'); ring.className = 'tour-ring';
+  const card = document.createElement('div'); card.className = 'tour'; card.setAttribute('role', 'dialog');
+  document.body.append(ring, card);
+  function show(){
+    const [sel, title, text] = TOUR[i], el = $(sel);
+    if (!el) { next(); return; }
+    const r = el.getBoundingClientRect();
+    Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: Math.min(r.height, innerHeight - r.top) + 12 + 'px' });
+    card.innerHTML = `<b>${title}</b><span>${text}</span><div class="row"><button class="btn small ghost" id="tSkip">Skip</button><span class="hint" style="color:#b3ab9b">${i + 1} of ${TOUR.length}</span><button class="btn small red" id="tNext">${i === TOUR.length - 1 ? 'Got it' : 'Next'}</button></div>`;
+    const cw = card.offsetWidth, ch2 = card.offsetHeight;
+    let left = Math.min(innerWidth - cw - 16, Math.max(16, r.left)), top = r.bottom + 14;
+    if (top + ch2 > innerHeight - 16) top = Math.max(16, r.top - ch2 - 14);
+    if (top < 16) top = 16;
+    Object.assign(card.style, { left: left + 'px', top: top + 'px' });
+    $('#tNext', card).onclick = next; $('#tSkip', card).onclick = end; $('#tNext', card).focus();
+  }
+  function next(){ i++; if (i >= TOUR.length) end(); else show(); }
+  function end(){ ring.remove(); card.remove(); ls.set('studio-tour-done', true); }
+  show();
+}
+$('#tourBtn').onclick = () => { showTab('pages'); setTimeout(startTour, 100); };
+
+/* =====================================================================
+   KEYBOARD
+   ===================================================================== */
+addEventListener('keydown', e => {
+  if ($('#app').hidden || !$('#preview').hidden || $('#dlg')) { if (e.key === 'Escape') { if (!$('#preview').hidden) closePreview(); else closeDialog(); } return; }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'z') { if (typing) return; e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { if (typing) return; e.preventDefault(); redo(); return; }
+  if (typing || S.tab !== 'pages') return;
+  const c = ch(); if (!c) return;
+  const i = c.pages.findIndex(p => p.id === S.pageId);
+  if (e.key === 'ArrowRight' && i < c.pages.length - 1) { S.pageId = c.pages[i + 1].id; renderGrid(); renderInspector(); }
+  else if (e.key === 'ArrowLeft' && i > 0) { S.pageId = c.pages[i - 1].id; renderGrid(); renderInspector(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && page()) { e.preventDefault(); deletePage(); }
+  else if (e.key === 'p' || e.key === 'P') openPreview();
+});
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+addEventListener('beforeunload', e => { if (S.draft && changes().length) { saveDraftSoon(); } });
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+(async function boot(){
+  if (!window.crypto || !crypto.subtle) { $('#loginErr').textContent = 'This page needs a secure connection (https). Open it from the live site address.'; $('#loginErr').hidden = false; }
+  const saved = ls.get('studio-session') || ss.get('studio-session');
+  if (saved && saved.token) {
+    try { session = saved; await verifyToken(saved.token); startSession(saved, !!ls.get('studio-session')); return; }
+    catch (_) { session = null; ls.del('studio-session'); ss.del('studio-session'); }
+  }
+  loadKeys();
+})();
+})();
+</script>
+</body>
+</html>

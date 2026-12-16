@@ -1,754 +1,784 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mind of Their Own — Short Film by Brandasund Peterson</title>
-  <meta name="description" content="Mind of Their Own — an independent short film. Made For A Reason. From Brandasund Peterson." />
-  <link rel="stylesheet" href="css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind of Their Own</title>
+<meta name="description" content="Mind of Their Own, the webcomic by Brandasund Peterson. Five robots built for human jobs. No humans left.">
+<meta property="og:title" content="Mind of Their Own, a webcomic by Brandasund Peterson">
+<meta property="og:description" content="Human made products. No humans left. Read the comic.">
+<meta property="og:image" content="assets/img/poster-reason.webp">
+<meta name="theme-color" content="#0b0a0f">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="assets/reader.css">
+<style>
+:root{
+  --ink:#0b0a0f;--dusk:#211d31;--dusk-2:#3a3352;--dusk-3:#5a5078;
+  --lamp:#f1d48c;--bolt:#a8344a;--steel:#5873a6;
+  --paper:#efe8d8;--graphite:#2b2a2e;--paper-dim:#b3ab9b;
+  --signal:#e5262e;--amber:#e3a23b;--teal:#2e9ca3;--magenta:#d43ba2;
+  --gutter:clamp(16px,4vw,56px);
+  --f-display:"Special Elite","Courier Prime","Courier New",monospace;
+  --f-type:"Courier Prime","Courier New",monospace;
+  --f-ui:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;background:var(--ink) url("assets/img/wash.webp") center top/1024px repeat;color:var(--paper);font:400 17px/1.6 var(--f-ui);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;background:url("assets/img/grain.png");opacity:.55;mix-blend-mode:overlay}
+img{max-width:100%;display:block}
+a{color:var(--lamp)}
+button{font:inherit}
+::selection{background:var(--signal);color:#fff}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+body.locked{overflow:hidden}
+
+/* ---------- shared comic pieces ---------- */
+.cap{display:inline-flex;align-items:flex-start;gap:10px;max-width:100%}
+.cap .bot{flex:0 0 auto;width:30px;height:34px;margin-top:-2px}
+.cap span{font:700 clamp(14px,1.6vw,17px)/1.35 var(--f-type);background:var(--paper);color:var(--ink);padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.note{font:700 13px/1.5 var(--f-type);color:var(--signal);letter-spacing:.02em}
+.inked{position:relative}
+.inked::before{content:"";position:absolute;inset:-5px;border:3px solid var(--paper);filter:url(#ink);pointer-events:none;z-index:2}
+.hatch{background:repeating-linear-gradient(-45deg,rgba(239,232,216,.08) 0 1px,transparent 1px 7px)}
+.btn{appearance:none;display:inline-flex;align-items:center;gap:10px;padding:14px 22px;min-height:48px;font:700 14px var(--f-type);letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;color:var(--paper);background:transparent;border:0;position:relative;cursor:pointer;transition:transform .15s ease,color .2s}
+.btn::before{content:"";position:absolute;inset:0;border:2px solid currentColor;filter:url(#ink);transition:background .2s}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn.red{color:#fff}
+.btn.red::before{background:var(--signal);border-color:var(--signal)}
+.btn.red:hover::before{background:#ff3a42}
+.btn span{position:relative}
+.btn svg{position:relative;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4}
+.sec{position:relative;padding:clamp(72px,11vw,140px) var(--gutter)}
+.sec-head{display:flex;flex-direction:column;gap:14px;margin:0 auto clamp(28px,5vw,56px);max-width:1280px}
+.sec-head h2{margin:0;font:400 clamp(40px,7vw,96px)/.95 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.sec-head h2 em{font-style:normal;color:var(--lamp)}
+.wrap{max-width:1280px;margin:0 auto}
+.torn{position:absolute;left:0;right:0;height:28px;width:100%;color:var(--ink);pointer-events:none}
+.torn.top{top:-1px}.torn.bot{bottom:-1px;transform:scaleY(-1)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:20px;padding:calc(10px + env(safe-area-inset-top,0px)) var(--gutter) 10px;
+  transition:background .3s,transform .4s;transform:translateY(-110%)}
+.nav.show{transform:none}
+.nav.solid{background:rgba(11,10,15,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nav-logo img{height:38px;width:auto}
+.nav ul{display:flex;gap:clamp(12px,2.4vw,30px);list-style:none;margin:0 0 0 auto;padding:0}
+.nav a.l{font:700 13px var(--f-type);letter-spacing:.14em;text-transform:uppercase;color:var(--paper);text-decoration:none;position:relative;padding:6px 0}
+.nav a.l::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .25s;filter:url(#ink)}
+.nav a.l:hover::after,.nav a.l.on::after{transform:none}
+@media (max-width:640px){.nav ul{gap:14px}.nav a.l{font-size:11px;letter-spacing:.08em}.nav-logo img{height:30px}.nav .hide-sm{display:none}}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:150;background:var(--ink);overflow:hidden;display:grid;place-items:center}
+#intro.gone{display:none}
+#static{position:absolute;inset:0;width:100%;height:100%;opacity:.16;image-rendering:pixelated}
+#intro .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px);pointer-events:none}
+#speed{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.intro-lines{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:14px;width:min(760px,88vw);z-index:4}
+.intro-lines .cap{opacity:0}
+.intro-lines .cap span{font-size:clamp(17px,2.2vw,26px)}
+.intro-lines .cap .bot{width:38px;height:43px}
+.intro-lines .note{font-size:clamp(13px,1.4vw,16px);padding-left:48px}
+.intro-lines .note{opacity:0}
+.panels{position:absolute;inset:clamp(12px,3vw,40px);display:grid;gap:clamp(8px,1.4vw,18px);grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;z-index:3}
+.panels .pn{position:relative;overflow:hidden;opacity:0;background:#000}
+.panels .pn img{width:100%;height:100%;object-fit:cover}
+.panels .pn:nth-child(1){grid-row:span 2}
+.panels .pn::after{content:"";position:absolute;inset:0;border:3px solid var(--paper);filter:url(#ink)}
+.sfx{position:absolute;z-index:6;font:400 clamp(64px,16vw,220px)/.85 var(--f-display);color:var(--signal);filter:url(#rough);opacity:0;white-space:nowrap;
+  -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink)}
+.sfx.a{left:6vw;top:14vh;transform:rotate(-8deg)}
+.flash{position:absolute;inset:0;background:var(--paper);opacity:0;z-index:8;pointer-events:none}
+.skip{position:absolute;right:calc(var(--gutter) + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10;
+  font:700 12px var(--f-type);letter-spacing:.14em;text-transform:uppercase;color:var(--paper);background:rgba(11,10,15,.6);border:1px solid rgba(239,232,216,.35);padding:10px 14px;cursor:pointer}
+.skip:hover{background:var(--signal);border-color:var(--signal)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;cursor:grab}
+#gl:active{cursor:grabbing}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,transparent 30%,rgba(11,10,15,.55) 70%,var(--ink) 100%)}
+.hero-fallback{position:absolute;inset:0;z-index:-3;background:url("assets/img/wash.webp") center/cover}
+.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:0 var(--gutter);pointer-events:none}
+.hero-in>*{pointer-events:auto}
+.hero-logo{width:min(760px,84vw);position:relative}
+.hero-logo img{width:100%;filter:drop-shadow(0 6px 0 rgba(11,10,15,.9)) drop-shadow(0 0 40px rgba(241,212,140,.28))}
+.splat{position:absolute;left:50%;top:52%;width:130%;transform:translate(-50%,-50%) scale(0);z-index:-1;opacity:.9;color:var(--ink)}
+.hero .tag{min-height:1.6em}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.hero-hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font:700 11px var(--f-type);letter-spacing:.16em;text-transform:uppercase;color:var(--paper-dim)}
+.hero-hint i{width:2px;height:34px;background:linear-gradient(var(--signal),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.reveal-hero{opacity:0}
+
+/* ---------- reader section ---------- */
+#read{background:linear-gradient(180deg,var(--ink),rgba(11,10,15,.94) 20%,rgba(11,10,15,.94) 80%,var(--ink))}
+.reader-shell{max-width:1500px;margin:0 auto;height:min(90vh,920px);min-height:520px}
+.reader-shell .mr{background:transparent}
+.reader-meta{max-width:1500px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+@media (max-width:640px){.reader-shell{height:78vh;min-height:420px;margin:0 calc(-1 * var(--gutter))}}
+
+/* ---------- chapters ---------- */
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:clamp(22px,3vw,40px)}
+.ch{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--dusk-2),var(--dusk) 60%,var(--ink));text-decoration:none;color:inherit;cursor:pointer;border:0;padding:0;text-align:left;transition:transform .25s}
+.ch:hover{transform:translateY(-6px) rotate(-.4deg)}
+.ch-cover{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000}
+.ch-cover img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.ch:hover .ch-cover img{transform:scale(1.05)}
+.ch-num{position:absolute;right:12px;bottom:-14px;font:400 clamp(72px,10vw,120px)/1 var(--f-display);color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;filter:url(#rough)}
+.ch-body{padding:22px 22px 26px;display:flex;flex-direction:column;gap:10px}
+.ch-body h3{margin:0;font:400 30px/1.05 var(--f-display)}
+.ch-body p{margin:0;color:var(--paper-dim);font-size:16px}
+.ch-body .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:700 12px var(--f-type);letter-spacing:.12em;text-transform:uppercase}
+.ch-body .row b{color:var(--signal)}
+.ch.soon{cursor:default;background:transparent;border:2px dashed rgba(239,232,216,.25)}
+.ch.soon:hover{transform:none}
+.ch.soon .ch-cover{display:grid;place-items:center;background:transparent}
+.ch.soon .ch-cover span{font:400 28px var(--f-display);color:var(--paper-dim)}
+
+/* ---------- posters ---------- */
+#posters{overflow:hidden}
+.ring-stage{position:relative;height:clamp(460px,62vw,680px);perspective:1400px;touch-action:pan-y;cursor:grab;user-select:none}
+.ring-stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:54%;width:0;height:0;transform-style:preserve-3d}
+.poster{position:absolute;width:clamp(220px,26vw,330px);aspect-ratio:896/1372;left:0;top:0;transform-style:preserve-3d;background:none;border:0;padding:0;cursor:pointer}
+.poster img{width:100%;height:100%;object-fit:cover;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.poster::after{content:"";position:absolute;inset:-6px;border:3px solid var(--paper);filter:url(#ink)}
+.poster .lbl{position:absolute;left:0;right:0;bottom:-46px;text-align:center;font:700 12px var(--f-type);letter-spacing:.14em;text-transform:uppercase}
+.poster .lbl i{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:0}
+.ring-hint{text-align:center;margin-top:10px}
+.ring-ctrl{display:flex;justify-content:center;gap:12px;margin-top:20px}
+.ring-ctrl button{width:48px;height:48px;padding:0;justify-content:center}
+.lightbox{position:fixed;inset:0;z-index:180;background:rgba(11,10,15,.95);display:none;place-items:center;padding:var(--gutter)}
+.lightbox.open{display:grid}
+.lightbox img{max-height:88vh;width:auto}
+.lightbox button{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:var(--gutter)}
+
+/* ---------- screening ---------- */
+.screen{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(22px,3vw,40px);align-items:start}
+@media (max-width:900px){.screen{grid-template-columns:1fr}}
+.player{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.player button.lite{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:#000}
+.player button.lite img{width:100%;height:100%;object-fit:cover;opacity:.82;transition:opacity .3s,transform .6s}
+.player button.lite:hover img{opacity:1;transform:scale(1.02)}
+.player .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;display:grid;place-items:center}
+.player .play::before{content:"";position:absolute;inset:0;background:var(--signal);border-radius:50%;filter:url(#ink)}
+.player .play svg{position:relative;width:34px;height:34px;fill:#fff;margin-left:6px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player-meta{display:flex;align-items:center;gap:12px;margin-top:16px}
+.live{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--f-type);letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--signal);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.player-meta h3{margin:0;font:400 26px var(--f-display)}
+.vlist{display:flex;flex-direction:column;gap:16px}
+.vitem{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer}
+.vitem .th{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.vitem .th img{width:100%;height:100%;object-fit:cover;opacity:.8}
+.vitem[aria-current=true] .th{outline:3px solid var(--signal);outline-offset:2px}
+.vitem b{display:block;font:400 19px/1.2 var(--f-display)}
+.vitem small{font:700 11px var(--f-type);letter-spacing:.12em;text-transform:uppercase;color:var(--paper-dim)}
+.vempty{padding:22px;border:2px dashed rgba(239,232,216,.2);font:700 14px var(--f-type);color:var(--paper-dim)}
+
+/* ---------- footer ---------- */
+footer{position:relative;padding:clamp(64px,9vw,110px) var(--gutter) calc(40px + env(safe-area-inset-bottom,0px));background:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+footer img{width:min(320px,70vw)}
+footer p{margin:0;color:var(--paper-dim);font-size:15px}
+footer .links{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+footer .links a,footer .links button{font:700 12px var(--f-type);letter-spacing:.14em;text-transform:uppercase;color:var(--paper-dim);text-decoration:none;background:none;border:0;cursor:pointer;padding:6px}
+footer .links a:hover,footer .links button:hover{color:var(--lamp)}
+
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
 </head>
-<body>
+<body class="locked">
 
-  <!-- ═══ BOOT SEQUENCE OVERLAY ═══ -->
-  <div class="boot-overlay" id="bootOverlay">
-    <div class="boot-content">
-      <div class="boot-signal-rings">
-        <div class="boot-ring boot-ring--1"></div>
-        <div class="boot-ring boot-ring--2"></div>
-        <div class="boot-ring boot-ring--3"></div>
-        <div class="boot-dot"></div>
-      </div>
-      <div class="boot-text">
-        <div class="boot-line" id="bootLine1">INITIALIZING SIGNAL...</div>
-        <div class="boot-line" id="bootLine2">FREQUENCY LOCKED: 142.7 MHz</div>
-        <div class="boot-line" id="bootLine3">COLONY DETECTED</div>
-        <div class="boot-line boot-line--gold" id="bootLine4">MIND OF THEIR OWN</div>
-      </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <symbol id="bot" viewBox="0 0 30 34"><g fill="none" stroke="#efe8d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2v5"/><circle cx="15" cy="2.5" r="1.6" fill="#e5262e" stroke="none"/>
+    <rect x="4" y="7" width="22" height="17" rx="3"/><circle cx="15" cy="15.5" r="5.2"/><circle cx="15" cy="15.5" r="1.8" fill="#efe8d8"/>
+    <path d="M8 24v4M22 24v4M5 32h20"/></g></symbol>
+</svg>
+
+<!-- ============ INTRO ============ -->
+<div id="intro" aria-hidden="true">
+  <canvas id="static" width="160" height="90"></canvas>
+  <div class="scan"></div>
+  <canvas id="speed"></canvas>
+  <div class="panels" id="panels"></div>
+  <div class="intro-lines">
+    <div class="cap" id="l1"><svg class="bot"><use href="#bot"/></svg><span></span></div>
+    <div class="cap" id="l2"><svg class="bot"><use href="#bot"/></svg><span></span></div>
+    <div class="note" id="l3"></div>
+  </div>
+  <div class="sfx a" id="sfx">KRRSSHH!</div>
+  <div class="flash" id="flash"></div>
+  <button class="skip" id="skip" type="button">Skip intro &#9656;</button>
+</div>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="nav-logo" href="#top" aria-label="Mind of Their Own, back to top"><img src="assets/img/logo.png" alt=""></a>
+  <ul>
+    <li><a class="l" href="#read">Read</a></li>
+    <li><a class="l" href="#chapters">Chapters</a></li>
+    <li><a class="l" href="#posters">Posters</a></li>
+    <li><a class="l" href="#screening">Screening</a></li>
+  </ul>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-fallback"></div>
+  <canvas id="gl" aria-label="Comic pages floating in a stormy sky. Drag to spin them."></canvas>
+  <div class="hero-in">
+    <div class="cap reveal-hero" id="heroBy"><svg class="bot"><use href="#bot"/></svg><span>From Brandasund Peterson</span></div>
+    <h1 class="hero-logo"><svg class="splat" id="splat" viewBox="0 0 200 120" aria-hidden="true"><path fill="currentColor" d=""/></svg><img id="heroLogo" class="reveal-hero" src="assets/img/logo.png" alt="Mind of Their Own"></h1>
+    <div class="cap tag reveal-hero" id="heroTag"><svg class="bot"><use href="#bot"/></svg><span id="heroTagText">Human made products. No humans left.</span></div>
+    <div class="hero-cta reveal-hero" id="heroCta">
+      <a class="btn red" href="#read" id="startBtn"><span>Start reading</span><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></a>
+      <a class="btn" href="#screening"><span>Watch the animatic</span></a>
     </div>
   </div>
+  <div class="hero-hint reveal-hero" id="heroHint">Scroll<i></i></div>
+</header>
 
-  <!-- ═══ OVERLAYS ═══ -->
-  <div class="grain-overlay"></div>
-  <div class="scanline-overlay"></div>
-
-  <!-- ═══ RADIO WAVEFORM — fixed background element ═══ -->
-  <div class="radio-wave-bg">
-    <svg viewBox="0 0 1200 100" preserveAspectRatio="none">
-      <path class="wave-path wave-path--1" d="M0,50 Q50,10 100,50 Q150,90 200,50 Q250,10 300,50 Q350,90 400,50 Q450,10 500,50 Q550,90 600,50 Q650,10 700,50 Q750,90 800,50 Q850,10 900,50 Q950,90 1000,50 Q1050,10 1100,50 Q1150,90 1200,50" />
-      <path class="wave-path wave-path--2" d="M0,50 Q50,25 100,50 Q150,75 200,50 Q250,25 300,50 Q350,75 400,50 Q450,25 500,50 Q550,75 600,50 Q650,25 700,50 Q750,75 800,50 Q850,25 900,50 Q950,75 1000,50 Q1050,25 1100,50 Q1150,75 1200,50" />
-    </svg>
+<!-- ============ READ ============ -->
+<section class="sec" id="read" aria-labelledby="readTitle">
+  <svg class="torn top" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor"/></svg>
+  <div class="sec-head rv">
+    <p class="note" id="readNote">Now reading</p>
+    <h2 id="readTitle">Chapter 1: <em>Ro-Boat</em></h2>
+    <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Turn the pages sideways. Drag, swipe, scroll or use the arrow keys.</span></div>
   </div>
-
-  <!-- ═══ SIDE TICKER ═══ -->
-  <div class="side-ticker">
-    <div class="ticker-signal-bar">
-      <div class="ticker-bar"></div>
-      <div class="ticker-bar"></div>
-      <div class="ticker-bar"></div>
-      <div class="ticker-bar"></div>
-      <div class="ticker-bar"></div>
-    </div>
-    <span>SIGNAL ACTIVE</span>
-    <span>LAT 41.40338</span>
-    <span>LONG 2.17403</span>
-    <span>142.7 MHz</span>
-    <span class="ticker-status">● RECEIVING</span>
+  <div class="reader-shell rv" id="reader"></div>
+  <div class="reader-meta">
+    <p class="note" id="resume" hidden></p>
+    <p class="note" style="color:var(--paper-dim)">Double click a page to zoom. Press F for full screen.</p>
   </div>
+</section>
 
-  <!-- ════════════════════ NAVIGATION ════════════════════ -->
-  <nav id="mainNav">
-    <a class="nav-logo" href="#home">
-      <img src="images/hero-logo.png" alt="Mind of Their Own Logo" />
-    </a>
-    <div class="nav-signal-strength">
-      <div class="signal-bar signal-bar--1"></div>
-      <div class="signal-bar signal-bar--2"></div>
-      <div class="signal-bar signal-bar--3"></div>
-      <div class="signal-bar signal-bar--4"></div>
-      <div class="signal-bar signal-bar--5"></div>
-    </div>
-    <ul class="nav-links">
-      <li><a href="#about" class="nav-link-btn"><span class="nav-index">01</span>The Film</a></li>
-      <li><a href="#posters" class="nav-link-btn"><span class="nav-index">02</span>Posters</a></li>
-      <li><a href="#trailer" class="nav-link-btn"><span class="nav-index">03</span>Trailer</a></li>
-      <li><a href="#team" class="nav-link-btn"><span class="nav-index">04</span>Team</a></li>
-    </ul>
-  </nav>
+<!-- ============ CHAPTERS ============ -->
+<section class="sec" id="chapters" aria-labelledby="chTitle">
+  <div class="sec-head rv">
+    <p class="note">The story so far</p>
+    <h2 id="chTitle">Chapters</h2>
+  </div>
+  <div class="wrap ch-grid" id="chGrid"></div>
+</section>
 
-  <!-- ════════════════════ HERO ════════════════════ -->
-  <section class="hero" id="home">
-    <div class="hero-bg"></div>
-    <div class="hero-overlay"></div>
-
-    <!-- Floating data HUD elements -->
-    <div class="hero-hud">
-      <div class="hud-item hud-item--1">MISSION_LOG_001</div>
-      <div class="hud-item hud-item--2">COLONY:ACTIVE</div>
-      <div class="hud-item hud-item--3">HUMANS:UNKNOWN</div>
-      <div class="hud-item hud-item--4">
-        <svg class="hud-waveform" viewBox="0 0 120 40" preserveAspectRatio="none">
-          <polyline class="hud-wave-line" points="0,20 10,8 20,32 30,12 40,28 50,5 60,35 70,15 80,25 90,10 100,30 110,18 120,20" />
-        </svg>
-      </div>
-    </div>
-
-    <!-- Radio signal rings -->
-    <div class="hero-signal-rings">
-      <div class="hero-ring hero-ring--1"></div>
-      <div class="hero-ring hero-ring--2"></div>
-      <div class="hero-ring hero-ring--3"></div>
-    </div>
-
-    <div class="hero-content">
-      <div class="hero-tag-line">
-        <div class="hero-tag-dot"></div>
-        <p class="hero-eyebrow">From Brandasund Peterson</p>
-      </div>
-      <h1 class="hero-title" id="heroTitle" onclick="titleEasterEgg()">
-        <img class="hero-logo-img" src="images/hero-logo.png" alt="Mind of Their Own" />
-      </h1>
-      <p class="hero-subtitle">Made For A Reason</p>
-      <div class="hero-cta">
-        <a href="#trailer" class="btn btn-primary" onclick="btnPulse(this)">
-          <span class="btn-signal-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          </span>
-          Watch Trailer
-          <span class="btn-ripple"></span>
-        </a>
-        <a href="#about" class="btn btn-ghost" onclick="btnPulse(this)">
-          Explore the Film
-          <span class="btn-ripple"></span>
-        </a>
-      </div>
-    </div>
-
-    <div class="hero-scroll-indicator">
-      <div class="scroll-line"></div>
-      <span>SCROLL</span>
-    </div>
-  </section>
-
-  <!-- ═══ MARQUEE DIVIDER ═══ -->
-  <div class="marquee-strip">
-    <div class="marquee-track">
-      <span>PURPOSE WITHOUT PEOPLE ✦ A FEW SCREWS LOOSE ✦ MADE FOR A REASON ✦ MIND OF THEIR OWN ✦&nbsp;</span>
-      <span>PURPOSE WITHOUT PEOPLE ✦ A FEW SCREWS LOOSE ✦ MADE FOR A REASON ✦ MIND OF THEIR OWN ✦&nbsp;</span>
+<!-- ============ POSTERS ============ -->
+<section class="sec hatch" id="posters" aria-labelledby="posTitle">
+  <svg class="torn top" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor"/></svg>
+  <div class="sec-head rv" style="text-align:center;align-items:center">
+    <p class="note">Three colour worlds</p>
+    <h2 id="posTitle">The <em>Posters</em></h2>
+  </div>
+  <div class="ring-stage rv" id="ringStage">
+    <div class="ring" id="ring">
+      <button class="poster" data-full="assets/img/poster-purpose.webp" aria-label="Open poster: Purpose Without People"><img src="assets/img/poster-purpose.webp" alt="Purpose Without People poster in teal" loading="lazy"><span class="lbl"><i style="background:var(--teal)"></i>Purpose Without People</span></button>
+      <button class="poster" data-full="assets/img/poster-screws.webp" aria-label="Open poster: A Few Screws Loose"><img src="assets/img/poster-screws.webp" alt="A Few Screws Loose poster in magenta" loading="lazy"><span class="lbl"><i style="background:var(--magenta)"></i>A Few Screws Loose</span></button>
+      <button class="poster" data-full="assets/img/poster-reason.webp" aria-label="Open poster: Made For A Reason"><img src="assets/img/poster-reason.webp" alt="Made For A Reason poster in amber" loading="lazy"><span class="lbl"><i style="background:var(--amber)"></i>Made For A Reason</span></button>
     </div>
   </div>
-
-  <!-- ════════════════════ ABOUT ════════════════════ -->
-  <section class="about" id="about">
-    <div class="about-grid">
-      <div class="about-text reveal">
-        <div class="section-header">
-          <span class="section-index">01</span>
-          <div class="section-label-group">
-            <div class="section-label-dot"></div>
-            <p class="section-label">The Film</p>
-          </div>
-        </div>
-        <h2 class="section-title">Human-made Products.<br>No Humans Left.</h2>
-        <div class="divider"><div class="divider-pulse"></div></div>
-
-        <p>
-          <strong>Mind of Their Own</strong> is an independent short film about a colony of robots that rises from the ashes of a crumbled city in response to a far away radio signal. A team of five robots are sent on a mission to find and save the last remaining humans.
-        </p>
-        <p>
-          Set against otherworldly landscapes and populated by beings that exist on the 
-          boundary between machine and soul, the film explores identity, autonomy, and the 
-          haunting drive to fulfill one's purpose — even when no one is watching.
-        </p>
-
-        <blockquote class="about-quote">
-          <div class="quote-signal-bar"></div>
-          "This is more than a sci-fi story. It's an argument to show that human-made art is needed now more than ever. Using hand-drawn and hand-painted traditional animation, this trailer was intentionally made 'the hard way'. In our current world, laziness and convenience are being pushed as 'efficiency'. With this project, I encourage all individuals to create with <strong>intention</strong> in mind, not efficiency. Push yourself to create something, skill or not, with your own body and mind. To me, the beauty of human-made art is the mistakes, the trial and error, that go into making something truly remarkable."
-        </blockquote>
-        <p class="quote-attribution">— <strong>Brandasund Peterson</strong> (Creator)</p>
-
-        <a href="#posters" class="btn btn-ghost" onclick="btnPulse(this)" style="margin-top:1.5rem;">
-          View Posters
-          <span class="btn-ripple"></span>
-        </a>
-      </div>
-
-      <div class="about-images reveal">
-        <div class="about-image-single">
-          <img src="images/peeps1.png" alt="Peeps — Mind of Their Own" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ ROBOT ROSTER STRIP ═══ -->
-  <div class="roster-strip">
-    <div class="roster-strip-label">
-      <span class="roster-strip-dot"></span>
-      THE CREW
-    </div>
-    <div class="about-roster">
-      <div class="roster-item" onclick="rosterEasterEgg(this, 'Likes: Music and itself · Dislikes: Peace and quiet')">
-        <span class="roster-dot roster-dot--amber"></span>
-        <span class="roster-name">OMB</span>
-        <span class="roster-secret"></span>
-      </div>
-      <div class="roster-item" onclick="rosterEasterEgg(this, 'Likes: Peace and quiet · Dislikes: OMB\'s obnoxious humming')">
-        <span class="roster-dot roster-dot--teal"></span>
-        <span class="roster-name">Q</span>
-        <span class="roster-secret"></span>
-      </div>
-      <div class="roster-item" onclick="rosterEasterEgg(this, 'Likes: Searching for humans · Dislikes: Having to manage the crew')">
-        <span class="roster-dot roster-dot--magenta"></span>
-        <span class="roster-name">TELE</span>
-        <span class="roster-secret"></span>
-      </div>
-      <div class="roster-item" onclick="rosterEasterEgg(this, 'Likes: Clarity · Dislikes: Confusion')">
-        <span class="roster-dot roster-dot--gold"></span>
-        <span class="roster-name">KEEN</span>
-        <span class="roster-secret"></span>
-      </div>
-      <div class="roster-item" onclick="rosterEasterEgg(this, 'Likes: Daydreaming and looking at old photos · Dislikes: The mission')">
-        <span class="roster-dot roster-dot--white"></span>
-        <span class="roster-name">PEEPS</span>
-        <span class="roster-secret"></span>
-      </div>
-    </div>
+  <div class="ring-ctrl">
+    <button class="btn" id="ringPrev" aria-label="Previous poster"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="btn" id="ringNext" aria-label="Next poster"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   </div>
+  <p class="note ring-hint" style="color:var(--paper-dim)">Drag to spin. Click a poster to see it full size.</p>
+</section>
 
-  <!-- ═══ SIGNAL WAVEFORM DIVIDER ═══ -->
-  <div class="waveform-divider">
-    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
-      <path class="waveform-path" d="M0,30 L20,30 L25,5 L30,55 L35,15 L40,45 L45,10 L50,50 L55,20 L60,40 L65,30 L200,30 L205,8 L210,52 L215,12 L220,48 L225,8 L230,50 L235,22 L240,38 L245,30 L400,30 L405,5 L410,55 L415,18 L420,42 L425,12 L430,48 L435,25 L440,35 L445,30 L600,30 L605,10 L610,50 L615,15 L620,45 L625,5 L630,55 L635,20 L640,40 L645,30 L800,30 L805,8 L810,52 L815,15 L820,45 L825,10 L830,50 L835,22 L840,38 L845,30 L1000,30 L1005,5 L1010,55 L1015,12 L1020,48 L1025,8 L1030,52 L1035,20 L1040,40 L1045,30 L1200,30" />
-    </svg>
+<!-- ============ SCREENING ============ -->
+<section class="sec" id="screening" aria-labelledby="scTitle">
+  <svg class="torn top" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor"/></svg>
+  <div class="sec-head rv">
+    <p class="note">Where it started</p>
+    <h2 id="scTitle">Screening <em>Room</em></h2>
+    <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Hand drawn, hand painted, made the hard way.</span></div>
   </div>
-
-  <!-- ════════════════════ POSTERS / GALLERY ════════════════════ -->
-  <section class="gallery" id="posters">
-    <div class="section-header reveal">
-      <span class="section-index">02</span>
-      <div class="section-label-group">
-        <div class="section-label-dot"></div>
-        <p class="section-label">Artwork</p>
-      </div>
+  <div class="wrap screen rv">
+    <div>
+      <div class="player inked" id="player"></div>
+      <div class="player-meta"><span class="live" id="playerLabel">Now screening</span><h3 id="playerTitle"></h3></div>
     </div>
-    <h2 class="section-title reveal">Official Posters</h2>
-    <p class="gallery-intro reveal">
-      Three official posters for <em>Mind of Their Own</em> — each with its own 
-      colour and mood, reflecting the visual identity of the film.
-    </p>
-
-    <div class="posters-grid">
-      <div class="poster-card poster-card--magenta reveal" onclick="openLightbox('images/poster3.png')">
-        <div class="poster-card-inner">
-          <img src="images/poster3.png" alt="Mind of Their Own — Official Poster" loading="lazy" />
-          <div class="poster-card-overlay">
-            <span class="poster-card-number">01</span>
-            <span class="poster-card-label">A Few Screws Loose</span>
-            <span class="poster-card-action">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
-              EXPAND
-            </span>
-          </div>
-        </div>
-        <div class="poster-accent-bar"></div>
-      </div>
-      <div class="poster-card poster-card--amber reveal" onclick="openLightbox('images/poster1.png')">
-        <div class="poster-card-inner">
-          <img src="images/poster1.png" alt="Mind of Their Own — Official Poster" loading="lazy" />
-          <div class="poster-card-overlay">
-            <span class="poster-card-number">02</span>
-            <span class="poster-card-label">Purpose Without People</span>
-            <span class="poster-card-action">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
-              EXPAND
-            </span>
-          </div>
-        </div>
-        <div class="poster-accent-bar"></div>
-      </div>
-      <div class="poster-card poster-card--teal reveal" onclick="openLightbox('images/poster2.png')">
-        <div class="poster-card-inner">
-          <img src="images/poster2.png" alt="Mind of Their Own — Official Poster" loading="lazy" />
-          <div class="poster-card-overlay">
-            <span class="poster-card-number">03</span>
-            <span class="poster-card-label">Made For A Reason</span>
-            <span class="poster-card-action">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
-              EXPAND
-            </span>
-          </div>
-        </div>
-        <div class="poster-accent-bar"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ════════════════════ CHAPTERS ════════════════════ -->
-  <section class="chapters" id="about-film">
-    <div class="section-header reveal">
-      <span class="section-index">—</span>
-      <div class="section-label-group">
-        <div class="section-label-dot"></div>
-        <p class="section-label">About</p>
-      </div>
-    </div>
-    <h2 class="section-title reveal">The Film</h2>
-
-    <div class="chapters-list">
-      <div class="chapter-item reveal">
-        <div class="chapter-num">01</div>
-        <div class="chapter-info">
-          <div class="chapter-title">Made For A Reason</div>
-          <div class="chapter-tagline"></div>
-        </div>
-        <div class="chapter-color amber"></div>
-        <span class="chapter-tag">Poster</span>
-      </div>
-
-      <div class="chapter-item reveal">
-        <div class="chapter-num">02</div>
-        <div class="chapter-info">
-          <div class="chapter-title">Purpose Without People</div>
-          <div class="chapter-tagline"></div>
-        </div>
-        <div class="chapter-color teal"></div>
-        <span class="chapter-tag">Poster</span>
-      </div>
-
-      <div class="chapter-item reveal">
-        <div class="chapter-num">03</div>
-        <div class="chapter-info">
-          <div class="chapter-title">A Few Screws Loose</div>
-          <div class="chapter-tagline"></div>
-        </div>
-        <div class="chapter-color magenta"></div>
-        <span class="chapter-tag">Poster</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ INTERCEPTED TRANSMISSION — SCRIPT ═══ -->
-  <section class="script-section">
-    <div class="script-container reveal">
-      <div class="script-header">
-        <div class="script-header-left">
-          <div class="script-rec-dot"></div>
-          <span>INTERCEPTED TRANSMISSION — DRAFT 5</span>
-        </div>
-        <div class="script-waveform">
-          <svg viewBox="0 0 80 24" preserveAspectRatio="none">
-            <polyline class="script-wave-line" points="0,12 5,4 10,20 15,6 20,18 25,2 30,22 35,8 40,16 45,4 50,20 55,8 60,16 65,4 70,18 75,10 80,12" />
-          </svg>
-        </div>
-      </div>
-      <div class="script-body">
-        <div class="script-line script-line--stage">*OMB hums the opening tune*</div>
-        <div class="script-line"><span class="script-char script-char--teal">Q:</span> can you PLEASE shut it already OMB!</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> Wha- you know what, you are really something, you know that?</div>
-        <div class="script-line"><span class="script-char script-char--teal">Q:</span> Just stop humming! It's annoying!</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> All you do is pout all day long and think you run this gig. Well you know what buddy, none of us are here by choice!</div>
-        <div class="script-line"><span class="script-char script-char--magenta">TELE:</span> Please you two, we are all here for the same purpose, let's just try to get along.</div>
-        <div class="script-line"><span class="script-char script-char--teal">Q:</span> I AM WILLING TO, if this little idiot would just stop HUMMING all the damn time.</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> you know what i might be an idiot, but you guys are BORING! None of you can just exist in the present. And none of you guys talk about anything, except for "Aw gee I wonder what happened to the humans!?" NEWS FLASH EVERYONE, THEY'RE DEAD. END OF STORY!</div>
-        <div class="script-line"><span class="script-char script-char--magenta">TELE:</span> HEY, we don't know that!</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> Alright look, when you realize this whole time we were tracking a FAULTY SIGNAL, don't bother me.</div>
-        <div class="script-line"><span class="script-char script-char--teal">Q:</span> Oh who cares, you piece of ju-</div>
-        <div class="script-line"><span class="script-char script-char--gold">KEEN:</span> ENOUGH!</div>
-        <div class="script-line script-line--stage">*silence*</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> I didn't even realize that one talked.</div>
-        <div class="script-line script-line--stage">*more silence*</div>
-        <div class="script-line"><span class="script-char script-char--amber">OMB:</span> hmph. These guys are made for eachother. How about you, are you annoyed by my humming? Peeps? Hey, Peeps? PEEPS!</div>
-        <div class="script-line"><span class="script-char script-char--white">PEEPS:</span> What, huh?</div>
-      </div>
-      <div class="script-footer">
-        <div class="script-footer-left">
-          <span class="script-signal-icon">◉</span>
-          <span>SIGNAL FADING...</span>
-        </div>
-        <span class="script-static">▓▓░░▓░▓▓░▓░░▓▓▓░░▓░▓▓░</span>
-      </div>
-    </div>
-    <!-- Easter egg: hidden message that appears on hover -->
-    <div class="hidden-message" id="hiddenMsg">
-      <span>PEEPS? ARE YOU THERE?</span>
-    </div>
-  </section>
-
- 
-  <!-- ════════════════════ TRAILER / VIDEO ════════════════════ -->
-  <section class="video-section" id="trailer">
-    <div class="section-header reveal" style="justify-content:center;">
-      <span class="section-index">03</span>
-      <div class="section-label-group">
-        <div class="section-label-dot"></div>
-        <p class="section-label">Screening</p>
-      </div>
-    </div>
-    <h2 class="section-title reveal" style="text-align:center;">Watch the Trailer</h2>
-
-    <div class="video-frame reveal">
-      <div class="video-frame-corner video-frame-corner--tl"></div>
-      <div class="video-frame-corner video-frame-corner--tr"></div>
-      <div class="video-frame-corner video-frame-corner--bl"></div>
-      <div class="video-frame-corner video-frame-corner--br"></div>
-      <div class="video-wrapper">
-        <iframe 
-          src="https://www.youtube.com/embed/H_GZV72ac9g"
-          title="Mind of Their Own — Animatic" 
-          frameborder="0" 
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-          allowfullscreen>
-        </iframe>
-      </div>
-      <div class="video-label">
-        <span class="video-label-dot"></span>
-        NOW SCREENING — ANIMATIC v1
-      </div>
-    </div>
-  </section>
-
-  <!-- ════════════════════ TEAM ════════════════════ -->
-  <section class="team" id="team">
-    <div class="section-header reveal">
-      <span class="section-index">04</span>
-      <div class="section-label-group">
-        <div class="section-label-dot"></div>
-        <p class="section-label">Credits</p>
-      </div>
-    </div>
-    <h2 class="section-title reveal">The People Behind It</h2>
-
-    <div class="team-grid">
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Writer, Director, Animator</p>
-        <h3 class="team-name">Brandasund Peterson</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Web Developer  &amp; Production Assistant </p>
-        <h3 class="team-name">Kyle Wilson</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Music &amp; Sound</p>
-        <h3 class="team-name">John Klewicki</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Logo Design</p>
-        <h3 class="team-name">Aaron Salmon</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Credit Graphics</p>
-        <h3 class="team-name">Jordan Salgado</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Compositor</p>
-        <h3 class="team-name">Megan Riggers</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Compositor</p>
-        <h3 class="team-name">Ximena Osorio</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Compositor</p>
-        <h3 class="team-name">Victoria Singson</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Compositor</p>
-        <h3 class="team-name">Tyeler Cook</h3>
-      </div>
-    </div>
-
-    <!-- Voice Cast -->
-    <div class="section-header reveal" style="margin-top:4rem;">
-      <span class="section-index">—</span>
-      <div class="section-label-group">
-        <div class="section-label-dot"></div>
-        <p class="section-label">Voice Cast</p>
-      </div>
-    </div>
-
-    <div class="team-grid" style="margin-top:1.5rem;">
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">OMB</p>
-        <h3 class="team-name">Kim Maxim Alexandrovich</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">Q</p>
-        <h3 class="team-name">Jordan Salgado</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">TELE</p>
-        <h3 class="team-name">Ximena Osorio</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">KEEN</p>
-        <h3 class="team-name">John Klewicki</h3>
-      </div>
-
-      <div class="team-card reveal">
-        <div class="team-card-accent"></div>
-        <p class="team-role">PEEPS</p>
-        <h3 class="team-name">Brandasund Peterson</h3>
-      </div>
-    </div>
-  </section>
-
-  <!-- ════════════════════ REVIEWS (hidden for now) ════════════════════ -->
-  <!--
-  <section class="reviews">
-    <div class="reviews-bg-text">RECEPTION</div>
-    <h2 class="section-title" style="color:var(--cream);">What People Are Saying</h2>
-    <div class="reviews-grid">
-      <div class="review-card"><p class="review-text">"A striking debut — bold visual choices, haunting atmosphere, and a conceptual clarity rarely seen in short-form independent work."</p><p class="review-source">— Add Reviewer Name / Publication</p></div>
-      <div class="review-card"><p class="review-text">"A bold, singular vision. One film, one universe — Mind of Their Own lingers long after the credits roll."</p><p class="review-source">— Add Reviewer Name / Publication</p></div>
-      <div class="review-card"><p class="review-text">"Proof that independent animation doesn't need a studio budget to deliver images that burn themselves into your memory."</p><p class="review-source">— Add Reviewer Name / Publication</p></div>
-      <div class="review-card"><p class="review-text">"Peterson's creatures are unlike anything in contemporary independent film. Strange, purposeful, and unforgettable."</p><p class="review-source">— Add Reviewer Name / Publication</p></div>
-    </div>
-  </section>
-
-  <section class="watch" id="watch">
-    <h2 class="section-title" style="text-align:center;">Experience the Film</h2>
-    <p style="text-align:center;"><em>Mind of Their Own</em> is available for festival screenings, community presentations, and educational programming. Reach out to bring it to your audience.</p>
-    <div class="watch-buttons">
-      <a href="mailto:contact@mindoftheirown.com" class="btn btn-primary">Book a Screening</a>
-      <a href="#trailer" class="btn btn-ghost">Watch Trailer</a>
-    </div>
-  </section>
-  -->
-
-  <!-- ════════════════════ FOOTER ════════════════════ -->
-  <footer>
-    <div class="footer-top">
-      <div class="footer-logo">
-        <img src="images/hero-logo.png" alt="Mind of Their Own" />
-      </div>
-      <ul class="footer-links">
-        <li><a href="#about">The Film</a></li>
-        <li><a href="#posters">Posters</a></li>
-        <li><a href="#team">Team</a></li>
-      </ul>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-text">
-        © 2025 Mind of Their Own. From Brandasund Peterson. Website by Kyle Wilson.
-      </p>
-      <div class="footer-signal">
-        <span class="footer-signal-dot"></span>
-        END TRANSMISSION
-      </div>
-    </div>
-    <!-- Easter egg footer -->
-    <div class="footer-easter-egg" id="footerEgg" onclick="triggerEndTransmission()">
-      <span>◉ CLICK TO END TRANSMISSION</span>
-    </div>
-  </footer>
-
-  <!-- ════════════════════ LIGHTBOX ════════════════════ -->
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <span class="lightbox-close" onclick="closeLightbox()">✕ CLOSE TRANSMISSION</span>
-    <div class="lightbox-signal-frame">
-      <img src="" alt="Poster" id="lightboxImg" />
-    </div>
+    <div class="vlist" id="vlist"></div>
   </div>
+</section>
+</main>
 
-  <!-- ═══ END TRANSMISSION OVERLAY (Easter Egg) ═══ -->
-  <div class="end-transmission" id="endTransmission">
-    <div class="end-content">
-      <div class="end-static">NO SIGNAL</div>
-      <div class="end-message">TRANSMISSION ENDED</div>
-      <div class="end-restart" onclick="restartTransmission()">↻ RECONNECT</div>
-    </div>
+<footer>
+  <svg class="torn top" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true" style="color:var(--ink);top:-27px"><path fill="currentColor"/></svg>
+  <img src="assets/img/logo.png" alt="Mind of Their Own">
+  <div class="cap"><svg class="bot"><use href="#bot"/></svg><span>Human made products. No humans left.</span></div>
+  <p>Mind of Their Own by Brandasund Peterson. Website by Kyle Wilson.</p>
+  <div class="links">
+    <a href="#read">Read</a><a href="#chapters">Chapters</a><a href="#posters">Posters</a><a href="#screening">Screening</a>
+    <button type="button" id="replay">Replay intro</button>
+    <a href="studio.html">Creator login</a>
   </div>
+</footer>
 
-  <!-- ════════════════════ SCRIPTS ════════════════════ -->
-  <script>
-    /* ── Boot Sequence (bulletproof) ── */
-    (function() {
-      const boot = document.getElementById('bootOverlay');
-      if (!boot) return;
-      
-      let dismissed = false;
-      
-      function showBootLines() {
-        const lines = ['bootLine1','bootLine2','bootLine3','bootLine4'];
-        lines.forEach((id, i) => {
-          setTimeout(() => {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('boot-line--visible');
-          }, 400 + i * 600);
-        });
-      }
-      
-      function dismissBoot() {
-        if (dismissed) return;
-        dismissed = true;
-        boot.classList.add('boot--done');
-        document.body.style.overflow = '';
-      }
-      
-      // Start lines immediately
-      showBootLines();
-      document.body.style.overflow = 'hidden';
-      
-      // Dismiss after animation completes
-      setTimeout(dismissBoot, 3200);
-      
-      // Failsafe — always dismiss after 5s no matter what
-      setTimeout(dismissBoot, 5000);
-      
-      // Click to skip
-      boot.addEventListener('click', dismissBoot);
-    })();
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Poster">
+  <button class="btn" id="lbClose"><span>Close</span></button>
+  <img id="lbImg" alt="">
+</div>
 
-    /* ── Scroll Reveal ── */
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/reader.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(_) { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} },
+  sget(k){ try { return sessionStorage.getItem(k); } catch(_) { return null; } },
+  sset(k,v){ try { sessionStorage.setItem(k, v); } catch(_) {} }
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ---------- torn paper edges ---------- */
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+document.querySelectorAll('.torn path').forEach(p => {
+  let d = 'M0 0 L0 ' + (8 + rnd()*8);
+  for (let x = 0; x <= 1200; x += 14 + rnd()*22) d += ` L${x.toFixed(0)} ${(6 + rnd()*20).toFixed(1)}`;
+  p.setAttribute('d', d + ' L1200 0 Z');
+});
+
+/* ---------- ink splat behind the logo ---------- */
+(function splat(){
+  const cx = 100, cy = 60, n = 22, pts = [];
+  for (let i = 0; i < n; i++) {
+    const ang = i / n * Math.PI * 2, r = 44 + rnd()*14 + (i % 4 === 0 ? 10 : 0);
+    pts.push([cx + Math.cos(ang) * r * 1.75, cy + Math.sin(ang) * r * .95]);
+  }
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  d += 'Z';
+  for (let i = 0; i < 10; i++) { const ang = rnd()*Math.PI*2, r = 70 + rnd()*22, rr = 1.5 + rnd()*3.5; d += ` M${(cx+Math.cos(ang)*r*1.55 - rr).toFixed(1)} ${(cy+Math.sin(ang)*r*.8).toFixed(1)} a${rr} ${rr} 0 1 0 ${2*rr} 0 a${rr} ${rr} 0 1 0 ${-2*rr} 0`; }
+  $('#splat path').setAttribute('d', d);
+})();
+
+/* ---------- content ---------- */
+let DATA = null;
+const POSTER_TEX = ['assets/img/poster-purpose-sm.webp','assets/img/poster-screws-sm.webp','assets/img/poster-reason-sm.webp'];
+const ready = fetch('content/comic.json?v=' + Date.now(), { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => (DATA = d))
+  .catch(err => { console.warn('Could not load comic.json', err); DATA = { series:{direction:'ltr'}, chapters:[], videos:[] }; return DATA; });
+
+/* ======================================================
+   THREE.JS HERO: comic pages drifting through a gouache storm
+   ====================================================== */
+const GL = (function(){
+  const canvas = $('#gl');
+  let renderer;
+  try {
+    if (!window.THREE) throw new Error('three missing');
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { canvas.remove(); return { ready: Promise.resolve(), flyIn(){}, start(){}, reset(){}, failed: true }; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setClearColor(0x0b0a0f, 1);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x1a1628, 0.04);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(0, 0, 12);
+
+  // painted sky backdrop
+  const loader = new THREE.TextureLoader();
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: loader.load('assets/img/wash.webp'), color: 0x8a7fb0, fog: false }));
+  sky.position.z = -30; scene.add(sky);
+
+  // lamp glow sprite (the warm light from the wrecked room page)
+  function glowTex(){
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0,'rgba(241,212,140,1)'); gr.addColorStop(.35,'rgba(241,212,140,.35)'); gr.addColorStop(1,'rgba(241,212,140,0)');
+    g.fillStyle = gr; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c);
+  }
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, fog: false }));
+  glow.scale.set(16, 16, 1); glow.position.set(0, .4, -6); scene.add(glow);
+
+  // ash and sparks
+  const N = innerWidth < 700 ? 700 : 1600;
+  const pos = new Float32Array(N*3), spd = new Float32Array(N);
+  for (let i = 0; i < N; i++) { pos[i*3] = (Math.random()-.5)*40; pos[i*3+1] = (Math.random()-.5)*26; pos[i*3+2] = -24 + Math.random()*30; spd[i] = .2 + Math.random()*.8; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  function dotTex(){ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); const gr=g.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,'#fff'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); }
+  const ash = new THREE.Points(pg, new THREE.PointsMaterial({ size: .09, map: dotTex(), color: 0xf1d48c, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(ash);
+
+  // floating panels
+  const group = new THREE.Group(); scene.add(group);
+  const panels = [];
+  function addPanel(url, w, h, i, total){
+    const tex = loader.load(url);
+    if (renderer.capabilities.getMaxAnisotropy) tex.anisotropy = 4;
+    const g = new THREE.Group();
+    const keyline = new THREE.Mesh(new THREE.PlaneGeometry(w + .14, h + .14), new THREE.MeshBasicMaterial({ color: 0xefe8d8, side: THREE.DoubleSide }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+    art.position.z = .01; keyline.position.z = -.01;
+    g.add(keyline, art);
+    // cloud position (a loose spiral around the logo)
+    const a = i / total * Math.PI * 2 + (Math.random()-.5)*.4;
+    const ring = 4.6 + (i % 3) * 1.5 + Math.random();
+    const target = { x: Math.cos(a) * ring * 1.25, y: Math.sin(a) * ring * .62 + (Math.random()-.5), z: -1 - (i % 4) * 2.2 - Math.random()*1.5,
+      rx: (Math.random()-.5)*.5, ry: -Math.cos(a)*.6 + (Math.random()-.5)*.3, rz: (Math.random()-.5)*.35 };
+    // intro start position: a tight comic grid right in front of the camera
+    const col = i % 4, row = Math.floor(i / 4) % 3;
+    const start = { x: (col - 1.5) * 3.2, y: (1 - row) * 2.5, z: 5.5, rx: 0, ry: 0, rz: 0 };
+    g.userData = { target, start, bob: Math.random()*Math.PI*2, spin: (Math.random()-.5)*.08 };
+    setPose(g, start);
+    group.add(g); panels.push(g);
+  }
+  function setPose(g, p){ g.position.set(p.x, p.y, p.z); g.rotation.set(p.rx, p.ry, p.rz); }
+
+  let W = 0, H = 0;
+  function resize(){
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.position.z = W / H < 1 ? 17 : 12;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas);
+
+  // interaction: parallax + drag spin with inertia
+  let mx = 0, my = 0, spinV = 0, spin = 0, dragging = false, lastX = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!dragging) return; spinV = (e.clientX - lastX) * .004; lastX = e.clientX; });
+  canvas.addEventListener('pointerup', () => dragging = false);
+
+  let running = false, visible = true, t0 = performance.now(), scrollK = 0;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && running) loop(); }).observe(canvas);
+  addEventListener('scroll', () => { scrollK = Math.min(1, scrollY / innerHeight); }, { passive: true });
+
+  function frame(now){
+    const t = (now - t0) / 1000;
+    spin += spinV; spinV *= .94;
+    group.rotation.y += ((mx * .35 + spin) - group.rotation.y) * .05;
+    group.rotation.x += ((my * .18) - group.rotation.x) * .05;
+    panels.forEach(g => { if (g.userData.settled) { g.position.y = g.userData.target.y + Math.sin(t * .6 + g.userData.bob) * .18; g.rotation.z = g.userData.target.rz + Math.sin(t*.4 + g.userData.bob)*.03; } });
+    const p = pg.attributes.position.array;
+    for (let i = 0; i < N; i++) { p[i*3+1] += spd[i] * .006; p[i*3] += Math.sin(t + i) * .002; if (p[i*3+1] > 13) p[i*3+1] = -13; }
+    pg.attributes.position.needsUpdate = true;
+    camera.position.y = -scrollK * 2.5 + Math.sin(t * .5) * .08;
+    camera.position.x = Math.sin(t * .3) * .12;
+    camera.lookAt(0, -scrollK * 2, -4);
+    glow.material.opacity = .45 + Math.sin(t * 2.1) * .05 + Math.sin(t * 7.3) * .02;
+    renderer.render(scene, camera);
+  }
+  function loop(){
+    if (!running || !visible) return;
+    frame(performance.now());
+    if (!REDUCE) requestAnimationFrame(loop);
+  }
+
+  const readyP = ready.then(d => {
+    const urls = [];
+    (d.chapters || []).filter(c => c.published !== false).forEach(c => c.pages.forEach(p => urls.push({ url: p.src, w: p.spread ? 6 : 3, h: 2.25 })));
+    POSTER_TEX.forEach(u => urls.push({ url: u, w: 1.7, h: 2.6 }));
+    urls.push({ url: 'assets/img/ruins.webp', w: 3, h: 2.2 });
+    // repeat so the cloud feels full
+    const list = [];
+    while (list.length < 14 && urls.length) list.push(...urls);
+    list.slice(0, 14).forEach((u, i, arr) => addPanel(u.url, u.w, u.h, i, arr.length));
+    resize();
+  });
+
+  return {
+    ready: readyP,
+    start(){ running = true; resize(); loop(); },
+    reset(){ panels.forEach(g => { g.userData.settled = false; if (window.gsap) { gsap.killTweensOf(g.position); gsap.killTweensOf(g.rotation); } setPose(g, g.userData.start); }); },
+    flyIn(instant){
+      panels.forEach((g, i) => {
+        const T = g.userData.target;
+        if (instant || REDUCE || !window.gsap) { setPose(g, T); g.userData.settled = true; return; }
+        gsap.to(g.position, { x: T.x, y: T.y, z: T.z, duration: 2.4, delay: i * .045, ease: 'expo.out', onComplete(){ g.userData.settled = true; } });
+        gsap.to(g.rotation, { x: T.rx, y: T.ry, z: T.rz, duration: 2.4, delay: i * .045, ease: 'expo.out' });
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
-    reveals.forEach(el => observer.observe(el));
+      if (!instant && !REDUCE && window.gsap) gsap.fromTo(camera, { fov: 75 }, { fov: 50, duration: 2.4, ease: 'expo.out', onUpdate(){ camera.updateProjectionMatrix(); } });
+    }
+  };
+})();
 
-    /* ── Stagger ── */
-    document.querySelectorAll('.chapter-item').forEach((el, i) => {
-      el.style.transitionDelay = `${i * 0.15}s`;
+/* ======================================================
+   INTRO SEQUENCE
+   ====================================================== */
+const Intro = (function(){
+  const intro = $('#intro');
+  let staticRAF = 0, tl = null, done = false;
+  // TV static
+  const sc = $('#static'), sg = sc.getContext('2d');
+  const img = sg.createImageData(sc.width, sc.height);
+  function noise(){
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = v; d[i+1] = v * .92 | 0; d[i+2] = v; d[i+3] = 255; }
+    sg.putImageData(img, 0, 0);
+    staticRAF = requestAnimationFrame(noise);
+  }
+  // speed lines burst, drawn like inked strokes
+  function speedLines(){
+    const c = $('#speed'), g = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    const cx = c.width / 2, cy = c.height / 2, R = Math.hypot(cx, cy);
+    g.fillStyle = '#efe8d8'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#0b0a0f';
+    for (let i = 0; i < 220; i++) {
+      const a = Math.random() * Math.PI * 2, w = .004 + Math.random() * .014, r0 = R * (.18 + Math.random() * .25);
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      g.lineTo(cx + Math.cos(a - w) * R * 1.1, cy + Math.sin(a - w) * R * 1.1);
+      g.lineTo(cx + Math.cos(a + w) * R * 1.1, cy + Math.sin(a + w) * R * 1.1);
+      g.closePath(); g.fill();
+    }
+  }
+  function buildPanels(d){
+    const box = $('#panels');
+    const src = [];
+    (d.chapters || []).forEach(c => c.pages.forEach(p => src.push(p.src)));
+    const pick = [src[3], src[0], src[5], src[2], 'assets/img/poster-reason-sm.webp'].map((s, i) => s || POSTER_TEX[i % 3]);
+    box.innerHTML = pick.map(s => `<div class="pn"><img src="${esc(s)}" alt=""></div>`).join('');
+  }
+  function finish(){
+    if (done) return; done = true;
+    if (tl) tl.kill();
+    cancelAnimationFrame(staticRAF);
+    store.sset('moto-intro', '1');
+    intro.classList.add('gone');
+    document.body.classList.remove('locked');
+    heroIn(true);
+  }
+  function play(){
+    done = false;
+    intro.classList.remove('gone');
+    document.body.classList.add('locked');
+    noise();
+    const l1 = $('#l1 span'), l2 = $('#l2 span'), l3 = $('#l3');
+    ['#l1','#l2','#l3','#sfx','#speed','#flash'].forEach(s => gsap.set(s, { opacity: 0 }));
+    gsap.set('#panels .pn', { opacity: 0 });
+    tl = gsap.timeline({ onComplete: () => { done = true; cancelAnimationFrame(staticRAF); intro.classList.add('gone'); document.body.classList.remove('locked'); store.sset('moto-intro', '1'); } });
+    const typed = (el, text, dur) => { const o = { n: 0 }; el.textContent = ''; return gsap.to(o, { n: text.length, duration: dur, ease: 'none', onUpdate(){ el.textContent = text.slice(0, Math.round(o.n)); } }); };
+    tl.to('#l1', { opacity: 1, duration: .2 })
+      .add(typed(l1, '...is anyone out there?', 1.1))
+      .to({}, { duration: .7 })
+      .to('#l2', { opacity: 1, duration: .2 })
+      .add(typed(l2, 'We picked up your signal. We are coming.', 1.3))
+      .to({}, { duration: 1 })
+      .to('#l3', { opacity: 1, duration: .1, onStart(){ l3.textContent = '[transmission lost]'; } })
+      .to('#static', { opacity: .5, duration: .25, yoyo: true, repeat: 3 }, '<')
+      // impact frame
+      .add(() => speedLines())
+      .set('#speed', { opacity: 1 })
+      .set('.intro-lines', { opacity: 0 })
+      .fromTo('#sfx', { opacity: 0, scale: 3, rotation: -20 }, { opacity: 1, scale: 1, rotation: -8, duration: .35, ease: 'back.out(2.5)' })
+      .to('#intro', { x: 14, duration: .05, yoyo: true, repeat: 5, ease: 'none' }, '<.1')
+      .to('#speed', { opacity: 0, duration: .25 }, '+=.35')
+      .to('#sfx', { opacity: 0, scale: .6, duration: .2 }, '<');
+    // panels slam in
+    document.querySelectorAll('#panels .pn').forEach((pn, i) => {
+      const r = (Math.random() - .5) * 10;
+      tl.fromTo(pn, { opacity: 0, scale: 1.8, rotation: r, filter: 'brightness(3)' },
+        { opacity: 1, scale: 1, rotation: r * .15, filter: 'brightness(1)', duration: .32, ease: 'expo.out' }, i ? '-=.12' : '+=.05')
+        .to('#intro', { y: 8, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '<.05');
     });
-    document.querySelectorAll('.script-line').forEach((el, i) => {
-      el.style.transitionDelay = `${i * 0.08}s`;
+    tl.to({}, { duration: .6 })
+      .to('#flash', { opacity: 1, duration: .06 })
+      .add(() => { GL.flyIn(false); })
+      .set('#panels', { opacity: 0 })
+      .set('#static', { opacity: 0 })
+      .to('#intro', { backgroundColor: 'rgba(11,10,15,0)', duration: .01 })
+      .to('#flash', { opacity: 0, duration: .5 })
+      .add(() => heroIn(false), '-=.2')
+      .to({}, { duration: .2 });
+  }
+  $('#skip').addEventListener('click', finish);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !intro.classList.contains('gone')) finish(); });
+  return {
+    run(d){
+      buildPanels(d);
+      const seen = store.sget('moto-intro');
+      if (REDUCE || seen || !window.gsap) { finish(); GL.flyIn(true); return; }
+      play();
+    },
+    replay(){ scrollTo(0,0); gsap.set('#panels', { opacity: 1 }); gsap.set('.intro-lines', { opacity: 1 }); gsap.set('#intro', { backgroundColor: '#0b0a0f', x: 0, y: 0 });
+      document.querySelectorAll('.reveal-hero').forEach(el => el.style.opacity = 0); gsap.set('#splat', { scale: 0 }); heroShown = false;
+      GL.reset(); play(); }
+  };
+})();
+
+/* hero reveal: logo stamps in with an ink splat */
+let heroShown = false;
+function heroIn(instant){
+  if (heroShown) return; heroShown = true;
+  $('#nav').classList.add('show');
+  if (instant || REDUCE || !window.gsap) {
+    document.querySelectorAll('.reveal-hero').forEach(el => el.style.opacity = 1);
+    if (window.gsap) gsap.set('#splat', { scale: 1, x: '-50%', y: '-50%' }); else $('#splat').style.transform = 'translate(-50%,-50%) scale(1)';
+    return;
+  }
+  const t = gsap.timeline();
+  t.fromTo('#splat', { scale: 0, x: '-50%', y: '-50%', rotation: -10 }, { scale: 1, rotation: 0, duration: .5, ease: 'expo.out' })
+   .fromTo('#heroLogo', { opacity: 0, scale: 2.4, rotation: -5 }, { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: 'back.out(1.6)' }, '<.05')
+   .to('.hero-in', { x: 10, duration: .04, yoyo: true, repeat: 5 }, '<.35')
+   .fromTo('#heroBy', { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: .4 }, '+=.05')
+   .fromTo('#heroTag', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .4 }, '<.1')
+   .fromTo('#heroCta', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5 }, '<.15')
+   .to('#heroHint', { opacity: 1, duration: .6 });
+}
+
+/* ======================================================
+   READER, CHAPTERS, VIDEOS
+   ====================================================== */
+let reader = null;
+function setReadTitle(id){
+  const c = (DATA.chapters || []).find(x => x.id === id);
+  if (!c) return;
+  $('#readTitle').innerHTML = `Chapter ${esc(c.number)}: <em>${esc(c.title)}</em>`;
+}
+function buildReader(d){
+  const chapters = (d.chapters || []).filter(c => c.published !== false);
+  const saved = store.get('moto-progress');
+  let start = { chapterId: chapters[0] && chapters[0].id, page: 0 };
+  if (saved && chapters.some(c => c.id === saved.chapterId)) {
+    const c = chapters.find(x => x.id === saved.chapterId);
+    if (saved.page > 0 && saved.page < c.pages.length) {
+      start = saved;
+      const r = $('#resume'); r.hidden = false;
+      r.textContent = `Picked up where you left off: page ${saved.page + 1}`;
+    }
+  }
+  reader = MotoReader.mount($('#reader'), {
+    chapters, direction: (d.series && d.series.direction) || 'ltr',
+    chapterId: start.chapterId, page: start.page,
+    onChange(s){ store.set('moto-progress', s); setReadTitle(s.chapterId); }
+  });
+  if (start.chapterId) setReadTitle(start.chapterId);
+}
+function buildChapters(d){
+  const grid = $('#chGrid');
+  const list = (d.chapters || []).filter(c => c.published !== false);
+  grid.innerHTML = list.map(c => {
+    const cover = c.cover || (c.pages[0] && c.pages[0].src) || 'assets/img/ruins.webp';
+    return `<button class="ch inked" data-ch="${esc(c.id)}" aria-label="Read chapter ${esc(c.number)}, ${esc(c.title)}">
+      <div class="ch-cover"><img src="${esc(cover)}" alt="" loading="lazy"><span class="ch-num">${String(c.number).padStart(2,'0')}</span></div>
+      <div class="ch-body"><h3>${esc(c.title)}</h3><p>${esc(c.blurb || '')}</p>
+      <div class="row"><span>${c.pages.length} ${c.pages.length === 1 ? 'page' : 'pages'}</span><b>Read &#9656;</b></div></div></button>`;
+  }).join('') + `<div class="ch soon"><div class="ch-cover hatch"><span>Being drawn&hellip;</span></div>
+      <div class="ch-body"><h3>Chapter ${list.length + 1}</h3><p>The crew is still out on the water. New pages land here first.</p></div></div>`;
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-ch]'); if (!b || !reader) return;
+    reader.setChapter(b.dataset.ch, 0);
+    $('#read').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+  });
+}
+function ytThumb(id){ return `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`; }
+function buildVideos(d){
+  const vids = d.videos || [];
+  const player = $('#player'), list = $('#vlist');
+  function show(v, autoplay){
+    $('#playerTitle').textContent = v.title || '';
+    $('#playerLabel').textContent = v.label || 'Now screening';
+    if (autoplay) {
+      player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    } else {
+      player.innerHTML = `<button class="lite" aria-label="Play ${esc(v.title)}"><img src="${ytThumb(v.youtube)}" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></button>`;
+      player.querySelector('.lite').onclick = () => show(v, true);
+    }
+    list.querySelectorAll('.vitem').forEach(b => b.setAttribute('aria-current', b.dataset.id === v.id));
+  }
+  if (!vids.length) { player.innerHTML = '<div class="vempty" style="position:absolute;inset:0;display:grid;place-items:center">Videos coming soon</div>'; return; }
+  const featured = vids.find(v => v.featured) || vids[0];
+  list.innerHTML = vids.map(v => `<button class="vitem" data-id="${esc(v.id)}"><span class="th"><img src="${ytThumb(v.youtube)}" alt="" loading="lazy"></span><span><small>${esc(v.label || 'Video')}</small><b>${esc(v.title)}</b></span></button>`).join('')
+    + (vids.length < 2 ? '<div class="vempty">More MOTO videos coming soon.</div>' : '');
+  list.addEventListener('click', e => { const b = e.target.closest('.vitem'); if (b) show(vids.find(v => v.id === b.dataset.id), true); });
+  show(featured, false);
+}
+
+/* ---------- 3D poster ring ---------- */
+(function ring(){
+  const stage = $('#ringStage'), ringEl = $('#ring');
+  const items = [...ringEl.querySelectorAll('.poster')];
+  let angle = 0, vel = 0, drag = null, auto = !REDUCE, target = null;
+  function layout(){
+    const w = items[0].offsetWidth;
+    const R = Math.max(w * 0.95, Math.min(innerWidth * .3, 420));
+    ringEl.style.transform = `translateZ(${-R}px)`;
+    items.forEach((el, i) => {
+      const a = angle + i * (360 / items.length);
+      const rad = a * Math.PI / 180;
+      const z = Math.cos(rad) * R;
+      el.style.transform = `translate(-50%,-56%) rotateY(${a}deg) translateZ(${R}px) rotateY(${-a * .35}deg)`;
+      el.style.zIndex = Math.round(z + 1000);
+      el.style.filter = `brightness(${.45 + .55 * (z / R + 1) / 2})`;
     });
-
-    /* ── Lightbox ── */
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightbox').classList.add('open');
-      document.body.style.overflow = 'hidden';
+  }
+  function tick(){
+    if (!drag) {
+      if (target != null) { const d = target - angle; angle += d * .12; if (Math.abs(d) < .1) { angle = target; target = null; } }
+      else { angle += vel; vel *= .95; if (auto && Math.abs(vel) < .02) angle += .08; }
     }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    layout(); requestAnimationFrame(tick);
+  }
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: angle, moved: false, last: e.clientX }; target = null; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; angle = drag.a + dx * .35; vel = (e.clientX - drag.last) * .35; drag.last = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    const d = drag; drag = null; if (!d) return;
+    if (!d.moved) { const el = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList && n.classList.contains('poster')); if (el) openLB(el.dataset.full, el.querySelector('img').alt); }
+    auto = false;
+  });
+  stage.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('poster')) openLB(e.target.dataset.full, e.target.querySelector('img').alt); });
+  const step = dir => { auto = false; const s = 360 / items.length; target = Math.round((angle + dir * s) / s) * s; };
+  $('#ringPrev').onclick = () => step(1); $('#ringNext').onclick = () => step(-1);
+  items.forEach(el => el.addEventListener('click', e => e.preventDefault()));
+  tick();
+})();
+function openLB(src, alt){ $('#lbImg').src = src; $('#lbImg').alt = alt || ''; $('#lightbox').classList.add('open'); $('#lbClose').focus(); }
+function closeLB(){ $('#lightbox').classList.remove('open'); }
+$('#lbClose').onclick = closeLB;
+$('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLB(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
 
-    /* ── Nav on scroll ── */
-    const nav = document.getElementById('mainNav');
-    window.addEventListener('scroll', () => {
-      nav.classList.toggle('nav--scrolled', window.scrollY > 80);
-    });
+/* ---------- nav + reveals ---------- */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > innerHeight * .6), { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+const links = [...document.querySelectorAll('.nav a.l')];
+const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+['read','chapters','posters','screening'].forEach(id => secIO.observe(document.getElementById(id)));
+$('#replay').onclick = () => Intro.replay();
+$('#startBtn').addEventListener('click', () => setTimeout(() => reader && reader.focus(), 600));
 
-    /* ── Parallax HUD ── */
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      document.querySelectorAll('.hud-item').forEach((el, i) => {
-        el.style.transform = `translateY(${y * (0.1 + i * 0.06)}px)`;
-      });
-    });
-
-    /* ── Button ripple effect ── */
-    function btnPulse(btn) {
-      const ripple = btn.querySelector('.btn-ripple');
-      if (!ripple) return;
-      ripple.classList.remove('btn-ripple--active');
-      void ripple.offsetWidth; // reflow
-      ripple.classList.add('btn-ripple--active');
-      setTimeout(() => ripple.classList.remove('btn-ripple--active'), 700);
-    }
-
-    /* ── Roster Easter Egg ── */
-    function rosterEasterEgg(el, msg) {
-      const secret = el.querySelector('.roster-secret');
-      const isVisible = secret.classList.contains('roster-secret--visible');
-      // Close all others first
-      document.querySelectorAll('.roster-secret').forEach(s => {
-        s.classList.remove('roster-secret--visible');
-        s.textContent = '';
-      });
-      if (!isVisible) {
-        secret.textContent = msg;
-        // Force reflow then show
-        void secret.offsetWidth;
-        secret.classList.add('roster-secret--visible');
-      }
-    }
-
-    /* ── Script section hover Easter egg ── */
-    const scriptContainer = document.querySelector('.script-container');
-    if (scriptContainer) {
-      scriptContainer.addEventListener('mouseenter', () => {
-        document.getElementById('hiddenMsg').classList.add('hidden-message--visible');
-      });
-      scriptContainer.addEventListener('mouseleave', () => {
-        document.getElementById('hiddenMsg').classList.remove('hidden-message--visible');
-      });
-    }
-
-    /* ── End Transmission Easter Egg ── */
-    function triggerEndTransmission() {
-      document.getElementById('endTransmission').classList.add('end--active');
-      document.body.style.overflow = 'hidden';
-    }
-    function restartTransmission() {
-      document.getElementById('endTransmission').classList.remove('end--active');
-      document.body.style.overflow = '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /* ── Title Easter Egg — click hero title ── */
-    let titleClicks = 0;
-    function titleEasterEgg() {
-      titleClicks++;
-      const title = document.getElementById('heroTitle');
-      // Single click: brief glitch
-      title.classList.add('title-glitch');
-      setTimeout(() => title.classList.remove('title-glitch'), 400);
-      
-      // Triple click: reveal hidden message
-      if (titleClicks >= 3) {
-        title.classList.add('title-reveal');
-        setTimeout(() => title.classList.remove('title-reveal'), 4000);
-        titleClicks = 0;
-      }
-      setTimeout(() => { titleClicks = 0; }, 1200);
-    }
-
-    /* ── Secret: Konami-ish code → triple click the logo to glitch the page ── */
-    let logoClicks = 0;
-    document.querySelector('.nav-logo').addEventListener('click', (e) => {
-      logoClicks++;
-      if (logoClicks >= 3) {
-        e.preventDefault();
-        document.body.classList.toggle('glitch-mode');
-        logoClicks = 0;
-        setTimeout(() => document.body.classList.remove('glitch-mode'), 3000);
-      }
-      setTimeout(() => { logoClicks = 0; }, 1000);
-    });
-  </script>
-
+/* ---------- boot ---------- */
+ready.then(d => {
+  buildReader(d); buildChapters(d); buildVideos(d);
+  GL.ready.then(() => { GL.start(); Intro.run(d); });
+});
+// failsafe: never leave someone stuck on the intro
+setTimeout(() => { if (!document.getElementById('intro').classList.contains('gone') && !window.gsap) { document.getElementById('intro').classList.add('gone'); document.body.classList.remove('locked'); heroIn(true); } }, 4000);
+})();
+</script>
 </body>
 </html>
