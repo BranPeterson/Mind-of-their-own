@@ -81,11 +81,15 @@ body.locked{overflow:hidden}
 #static{position:absolute;inset:0;width:100%;height:100%;opacity:.16;image-rendering:pixelated}
 #intro .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px);pointer-events:none}
 #scope{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none}
-#scopeView{position:absolute;inset:0;clip-path:circle(0px at 50% 50%);background:#05040a;overflow:hidden}
-#scopeView .pano{position:absolute;top:0;left:0;height:100%;width:max-content;display:flex;will-change:transform,filter}
-#scopeView .pano img{height:100%;width:auto;max-width:none;aspect-ratio:4/3;object-fit:cover;flex:none;display:block}
-#scopeView .vign{position:absolute;inset:0}
-#scopeSvg{position:absolute;left:50%;top:50%;overflow:visible}
+#scopePort{position:absolute;left:50%;top:50%;border-radius:50%;overflow:hidden;background:#05040a;will-change:transform}
+#scopePort .track{position:absolute;left:0;top:0;will-change:transform}
+#scopePort .row{position:absolute;left:0;top:0;display:flex}
+#scopePort .row>*{flex:none;display:block;max-width:none}
+#scopePort .row.sharp{opacity:0;will-change:opacity}
+#scopePort .vign{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,transparent 52%,rgba(5,4,10,.85) 100%)}
+#scopeLens{position:absolute;left:50%;top:50%;will-change:transform,opacity}
+#scopeLens .l{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+#scopeLens .knurl{will-change:transform}
 #scopeCap{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(64px,10vh,96px);z-index:4;opacity:0;max-width:calc(100% - 32px)}
 #scopeCap span{transition:font-size .15s}
 #scopeCap.loud span{font-size:clamp(24px,3.4vw,40px);letter-spacing:.02em}
@@ -96,7 +100,7 @@ body.locked{overflow:hidden}
 .intro-lines .note{font-size:clamp(13px,1.4vw,16px);padding-left:48px}
 .intro-lines .note{opacity:0}
 .panels{position:absolute;inset:clamp(12px,3vw,40px);display:grid;gap:clamp(8px,1.4vw,18px);grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;z-index:5}
-.panels .pn{position:relative;overflow:hidden;opacity:0;background:#000}
+.panels .pn{position:relative;overflow:hidden;opacity:0;background:#000;will-change:transform,opacity}
 .panels .pn img{width:100%;height:100%;object-fit:cover}
 .panels .pn:nth-child(1){grid-row:span 2}
 .panels .pn::after{content:"";position:absolute;inset:0;border:3px solid var(--paper);filter:url(#ink)}
@@ -115,7 +119,7 @@ body.locked{overflow:hidden}
 .hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:0 var(--gutter);pointer-events:none}
 .hero-in>*{pointer-events:auto}
 .hero-logo{width:min(760px,84vw);position:relative}
-.hero-logo img{width:100%;filter:drop-shadow(0 6px 0 rgba(11,10,15,.9)) drop-shadow(0 0 40px rgba(241,212,140,.28))}
+.hero-logo img{will-change:transform;width:100%;filter:drop-shadow(0 6px 0 rgba(11,10,15,.9)) drop-shadow(0 0 40px rgba(241,212,140,.28))}
 .splat{position:absolute;left:50%;top:52%;width:130%;transform:translate(-50%,-50%) scale(0);z-index:-1;opacity:.9;color:var(--ink)}
 .hero .tag{min-height:1.6em}
 .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -220,7 +224,7 @@ footer .links a:hover,footer .links button:hover{color:var(--lamp)}
 <div id="intro" aria-hidden="true">
   <canvas id="static" width="160" height="90"></canvas>
   <div class="scan"></div>
-  <div id="scope"><div id="scopeView"><div class="pano"></div><div class="vign"></div></div><svg id="scopeSvg" viewBox="-160 -160 320 320" aria-hidden="true"></svg><div class="cap" id="scopeCap"><svg class="bot"><use href="#bot"/></svg><span></span></div></div>
+  <div id="scope"><div id="scopePort"><div class="track"><div class="row blur"></div><div class="row sharp"></div></div><div class="vign"></div></div><div id="scopeLens"><img class="l glass" alt=""><img class="l reticle" alt=""><svg class="l iris" viewBox="-160 -160 320 320" aria-hidden="true"></svg><img class="l rim" alt=""><img class="l knurl" alt=""></div><div class="cap" id="scopeCap"><svg class="bot"><use href="#bot"/></svg><span></span></div></div>
   <div class="panels" id="panels"></div>
   <div class="intro-lines">
     <div class="cap" id="l1"><svg class="bot"><use href="#bot"/></svg><span></span></div>
@@ -399,7 +403,7 @@ const GL = (function(){
   try {
     if (!window.THREE) throw new Error('three missing');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  } catch (e) { canvas.remove(); return { ready: Promise.resolve(), flyIn(){}, start(){}, reset(){}, failed: true }; }
+  } catch (e) { canvas.remove(); return { ready: Promise.resolve(), flyIn(){}, start(){}, pause(){}, reset(){}, failed: true }; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0x0b0a0f, 1);
   const scene = new THREE.Scene();
@@ -493,10 +497,10 @@ const GL = (function(){
     glow.material.opacity = .45 + Math.sin(t * 2.1) * .05 + Math.sin(t * 7.3) * .02;
     renderer.render(scene, camera);
   }
+  let rafId = 0;
   function loop(){
-    if (!running || !visible) return;
-    frame(performance.now());
-    if (!REDUCE) requestAnimationFrame(loop);
+    if (rafId || !running || !visible) return;
+    rafId = requestAnimationFrame(now => { rafId = 0; if (!running || !visible) return; frame(now); if (!REDUCE) loop(); });
   }
 
   const readyP = ready.then(d => {
@@ -514,6 +518,7 @@ const GL = (function(){
   return {
     ready: readyP,
     start(){ running = true; resize(); loop(); },
+    pause(){ running = false; },
     reset(){ panels.forEach(g => { g.userData.settled = false; if (window.gsap) { gsap.killTweensOf(g.position); gsap.killTweensOf(g.rotation); } setPose(g, g.userData.start); }); },
     flyIn(instant){
       panels.forEach((g, i) => {
@@ -544,7 +549,7 @@ const Intro = (function(){
   }
   /* Tele's telescope: a hand inked brass eyepiece drawn in SVG (lens radius = 100 units) */
   let pageSrcs = [];
-  function lensSVG(){
+  function lensParts(){
     const P = (r, a) => [r * Math.cos(a), r * Math.sin(a)], f = n => n.toFixed(2), D = Math.PI / 180;
     const ring = (r1, r2) => `M${r2} 0A${r2} ${r2} 0 1 0 ${-r2} 0A${r2} ${r2} 0 1 0 ${r2} 0ZM${r1} 0A${r1} ${r1} 0 1 1 ${-r1} 0A${r1} ${r1} 0 1 1 ${r1} 0Z`;
     const arc = (r, a0, a1) => { const [x0, y0] = P(r, a0 * D), [x1, y1] = P(r, a1 * D); return `M${f(x0)} ${f(y0)}A${r} ${r} 0 0 1 ${f(x1)} ${f(y1)}`; };
@@ -570,7 +575,7 @@ const Intro = (function(){
     }
     for (let i = 0; i < 16; i++) { const [x, y] = P(Math.random() * 90, Math.random() * 6.28); dust += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.3 + Math.random() * .8)}"/>`; }
     for (let x = -80; x <= 80; x += 10) if (x) mils += `<path d="M${x} -2.6V2.6"/><path d="M-2.6 ${x}H2.6"/>`;
-    return `<defs>
+    const defs = `<defs>
       <radialGradient id="brassG" gradientUnits="userSpaceOnUse" cx="-40" cy="-55" r="210"><stop offset="0" stop-color="#fbe4a4"/><stop offset=".38" stop-color="#cfa452"/><stop offset=".68" stop-color="#8a6428"/><stop offset="1" stop-color="#3a2810"/></radialGradient>
       <radialGradient id="ironG" gradientUnits="userSpaceOnUse" cx="-30" cy="-40" r="220"><stop offset="0" stop-color="#4a3a28"/><stop offset=".6" stop-color="#211810"/><stop offset="1" stop-color="#0c0906"/></radialGradient>
       <pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V3.2" stroke="${INK}" stroke-width=".9"/></pattern>
@@ -579,67 +584,91 @@ const Intro = (function(){
       <clipPath id="glassC"><circle r="96.5"/></clipPath>
       <filter id="lensInk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter>
       <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
-    </defs>
-    <g clip-path="url(#glassC)">
-      <g id="reticle" stroke="#efe8d8" stroke-width=".9" fill="none" opacity=".6" filter="url(#lensInk)">
+    </defs>`;
+    const doc = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -160 320 320" width="640" height="640">${defs}${inner}</svg>`;
+    return {
+      glass: doc(`<g clip-path="url(#glassC)">
+        <g stroke-linecap="round" fill="none">
+          <path d="${arc(80, 200, 246)}" stroke="#fff" stroke-width="7" opacity=".12" filter="url(#soft)"/>
+          <path d="${arc(70, 208, 226)}" stroke="#fff" stroke-width="2.4" opacity=".22"/>
+          <path d="${arc(84, 30, 52)}" stroke="#f1d48c" stroke-width="2" opacity=".12"/>
+        </g>
+        <g fill="#efe8d8" opacity=".22">${dust}</g>
+        <circle r="95.6" fill="none" stroke="#d43ba2" stroke-width="1" opacity=".22"/><circle r="94.6" fill="none" stroke="#2e9ca3" stroke-width=".8" opacity=".2"/></g>`),
+      reticle: doc(`<g clip-path="url(#glassC)"><g stroke="#efe8d8" stroke-width=".9" fill="none" opacity=".6" filter="url(#lensInk)">
         <path d="M-92 0H-13M13 0H92M0 -92V-13M0 13V92"/><circle r="5"/><g stroke-width=".7">${mils}</g>
-        <path d="M-4 -96L0 -89L4 -96" fill="#e5262e" stroke="none"/>
-      </g>
-      <g stroke-linecap="round" fill="none">
-        <path d="${arc(80, 200, 246)}" stroke="#fff" stroke-width="7" opacity=".12" filter="url(#soft)"/>
-        <path d="${arc(70, 208, 226)}" stroke="#fff" stroke-width="2.4" opacity=".22"/>
-        <path d="${arc(84, 30, 52)}" stroke="#f1d48c" stroke-width="2" opacity=".12"/>
-      </g>
-      <g fill="#efe8d8" opacity=".22">${dust}</g>
-      <circle r="95.6" fill="none" stroke="#d43ba2" stroke-width="1" opacity=".22"/><circle r="94.6" fill="none" stroke="#2e9ca3" stroke-width=".8" opacity=".2"/>
-      <g id="iris">${blades}</g>
-    </g>
-    <path d="${ring(95.5, 100.5)}" fill-rule="evenodd" fill="#120d08" stroke="${INK}" stroke-width="1"/>
-    <g id="rim" filter="url(#lensInk)">
-      <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#brassG)" stroke="${INK}" stroke-width="1.8"/>
-      <g>${ticks}</g>
-      <g font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="5.6" fill="#2a1b08">${nums}</g>
-      <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".75"/>
-      <path d="${arc(119, 196, 252)}" stroke="#fff3c8" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>
-      <path d="${arc(103, 200, 240)}" stroke="#fff3c8" stroke-width=".9" fill="none" opacity=".5" stroke-linecap="round"/>
-    </g>
-    <g id="knurl" filter="url(#lensInk)">
-      <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="#6b4a1c" stroke="${INK}" stroke-width="1.6"/>
-      ${knurl}
-      <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".6"/>
-    </g>
-    <g id="barrel" filter="url(#lensInk)">
-      <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#ironG)" stroke="${INK}" stroke-width="2"/>
-      <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".9"/>
-      <path d="${arc(156, 200, 245)}" stroke="#b8914a" stroke-width="1.2" fill="none" opacity=".6"/>
-      ${rivets}
-    </g>`;
+        <path d="M-4 -96L0 -89L4 -96" fill="#e5262e" stroke="none"/></g></g>`),
+      iris: `${defs}<g clip-path="url(#glassC)">${blades}</g>`,
+      rim: doc(`<path d="${ring(95.5, 100.5)}" fill-rule="evenodd" fill="#120d08" stroke="${INK}" stroke-width="1"/>
+        <g filter="url(#lensInk)">
+          <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#brassG)" stroke="${INK}" stroke-width="1.8"/>
+          <g>${ticks}</g>
+          <g font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="5.6" fill="#2a1b08">${nums}</g>
+          <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".75"/>
+          <path d="${arc(119, 196, 252)}" stroke="#fff3c8" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>
+          <path d="${arc(103, 200, 240)}" stroke="#fff3c8" stroke-width=".9" fill="none" opacity=".5" stroke-linecap="round"/>
+        </g>
+        <g filter="url(#lensInk)">
+          <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#ironG)" stroke="${INK}" stroke-width="2"/>
+          <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".9"/>
+          <path d="${arc(156, 200, 245)}" stroke="#b8914a" stroke-width="1.2" fill="none" opacity=".6"/>
+          ${rivets}
+        </g>`),
+      knurl: doc(`<g filter="url(#lensInk)">
+        <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="#6b4a1c" stroke="${INK}" stroke-width="1.6"/>
+        ${knurl}
+        <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".6"/></g>`)
+    };
   }
-  let scopeR = { r: 0 }, scopeGeo = null;
+  const svgURL = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  let lensBuilt = false, scopeGeo = null, panoImgs = [];
+  function buildLens(){
+    if (lensBuilt) return; lensBuilt = true;
+    const p = lensParts(), L = $('#scopeLens');
+    ['glass', 'reticle', 'rim', 'knurl'].forEach(k => { L.querySelector('.' + k).src = svgURL(p[k]); });
+    L.querySelector('.iris').innerHTML = p.iris;
+  }
+  function preloadPano(){
+    const list = [pageSrcs[5], pageSrcs[4], 'assets/img/ruins.webp', pageSrcs[3], pageSrcs[0], pageSrcs[2]].map(x => x || 'assets/img/ruins.webp');
+    panoImgs = list.map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
+  }
+  // blurred copies are drawn small once and stretched, so nothing is blurred live while the view pans
+  function blurCanvas(im, w, h){
+    const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    const draw = () => { const g = c.getContext('2d'); g.filter = 'blur(2.5px) brightness(.8)'; g.drawImage(im, -6, -6, 140, 108); };
+    if (im.complete && im.naturalWidth) draw(); else im.addEventListener('load', draw, { once: true });
+    return c;
+  }
   function layoutScope(){
     const W = intro.clientWidth, H = intro.clientHeight;
-    const R = Math.min(H * .29, W * .3), fw = H * 4 / 3;
-    const pano = $('#scopeView .pano');
-    const list = [pageSrcs[5], pageSrcs[4], 'assets/img/ruins.webp', pageSrcs[3], pageSrcs[0], pageSrcs[2]].map(x => x || 'assets/img/ruins.webp');
-    pano.innerHTML = list.map(src => `<img src="${esc(src)}" alt="">`).join('');
-    const target = -(3 * fw + fw / 2 - W / 2);   // the wrecked room page sits in the cross hairs
-    gsap.set(pano, { x: target + fw * 1.25, y: 0, scale: 1, filter: 'blur(10px) brightness(.8)', transformOrigin: `${-target + W / 2}px 50%` });
-    $('#scopeView .vign').style.background = `radial-gradient(circle at 50% 50%, transparent ${R * .5}px, rgba(5,4,10,.82) ${R}px)`;
-    const svg = $('#scopeSvg');
-    svg.innerHTML = lensSVG();
-    svg.setAttribute('width', R * 3.2); svg.setAttribute('height', R * 3.2);
-    gsap.set(svg, { xPercent: -50, yPercent: -50, scale: 1, opacity: 0 });
-    scopeR.r = 0; setScopeClip();
+    const R = Math.min(H * .29, W * .3), D = Math.round(R * 2 * .965), Hp = Math.round(D * 1.15), fw = Math.round(Hp * 4 / 3);
+    buildLens();
+    const port = $('#scopePort'), track = port.querySelector('.track'), blurRow = port.querySelector('.row.blur'), sharpRow = port.querySelector('.row.sharp');
+    gsap.set(port, { width: D, height: D, xPercent: -50, yPercent: -50, scale: 1 });
+    blurRow.innerHTML = ''; sharpRow.innerHTML = '';
+    panoImgs.forEach(im => {
+      blurRow.appendChild(blurCanvas(im, fw, Hp));
+      const sh = new Image(); sh.src = im.src; sh.alt = ''; sh.style.width = fw + 'px'; sh.style.height = Hp + 'px'; sh.style.objectFit = 'cover';
+      sharpRow.appendChild(sh);
+    });
+    gsap.set(sharpRow, { opacity: 0 });
+    const target = -(3 * fw + fw / 2 - D / 2);   // the wrecked room page sits in the cross hairs
+    gsap.set(track, { x: target + fw * 1.25, y: (D - Hp) / 2, scale: 1, transformOrigin: `${-target + D / 2}px ${Hp / 2}px` });
+    const lens = $('#scopeLens');
+    gsap.set(lens, { width: R * 3.2, height: R * 3.2, xPercent: -50, yPercent: -50, scale: 1, opacity: 0, rotation: 0 });
+    gsap.set(lens.querySelector('.knurl'), { rotation: 0 });
+    gsap.set(lens.querySelector('.reticle'), { opacity: 1 });
+    lens.querySelectorAll('.iris .blade').forEach(bl => gsap.set(bl, { x: 0, y: 0, rotation: 0, svgOrigin: '0 0' }));
     $('#scopeCap').classList.remove('loud'); gsap.set('#scopeCap', { opacity: 0 });
-    scopeGeo = { R, W, H, fw, target, diag: Math.hypot(W, H) };
+    scopeGeo = { R, D, Hp, fw, target, y0: (D - Hp) / 2, zoom: Math.hypot(W, H) / D * 1.15 };
   }
-  function setScopeClip(){ $('#scopeView').style.clipPath = `circle(${scopeR.r}px at 50% 50%)`; }
   function scopeCap(text, loud){ $('#scopeCap span').textContent = text; $('#scopeCap').classList.toggle('loud', !!loud); }
   function openIris(){
     const t = gsap.timeline();
-    document.querySelectorAll('#iris .blade').forEach((b, i) => {
-      const m = +b.dataset.mid;
-      t.to(b, { x: Math.cos(m) * 112, y: Math.sin(m) * 112, rotation: 34, svgOrigin: '0 0', duration: 1, ease: 'expo.inOut' }, i * .015);
+    document.querySelectorAll('#scopeLens .iris .blade').forEach((bl, i) => {
+      const m = +bl.dataset.mid;
+      t.to(bl, { x: Math.cos(m) * 112, y: Math.sin(m) * 112, rotation: 34, svgOrigin: '0 0', duration: 1, ease: 'expo.inOut' }, i * .015);
     });
     return t;
   }
@@ -649,6 +678,7 @@ const Intro = (function(){
     (d.chapters || []).forEach(c => c.pages.forEach(p => src.push(p.src)));
     const pick = [src[3], src[0], src[5], src[2], 'assets/img/poster-reason-sm.webp'].map((s, i) => s || POSTER_TEX[i % 3]);
     pageSrcs = src;
+    preloadPano();
     box.innerHTML = pick.map(s => `<div class="pn"><img src="${esc(s)}" alt=""></div>`).join('');
   }
   function finish(){
@@ -658,6 +688,7 @@ const Intro = (function(){
     store.sset('moto-intro', '1');
     intro.classList.add('gone');
     document.body.classList.remove('locked');
+    GL.start();
     heroIn(true);
   }
   function play(){
@@ -665,6 +696,7 @@ const Intro = (function(){
     intro.classList.remove('gone');
     document.body.classList.add('locked');
     noise();
+    GL.pause();
     const l1 = $('#l1 span'), l2 = $('#l2 span'), l3 = $('#l3');
     ['#l1','#l2','#l3','#flash','#scope'].forEach(s => gsap.set(s, { opacity: 0 }));
     gsap.set('#panels .pn', { opacity: 0 });
@@ -684,42 +716,41 @@ const Intro = (function(){
       .add(() => layoutScope())
       .to({}, { duration: .35 })
       .set('#scope', { opacity: 1 })
-      .add(() => { scopeR.r = scopeGeo.R * .965; setScopeClip(); })
-      .fromTo('#scopeSvg', { scale: 1.6, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'expo.out' })
+      .fromTo('#scopeLens', { scale: 1.5, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'expo.out' })
+      .fromTo('#scopePort', { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'expo.out' }, '<')
       .to('#intro', { x: 6, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '-=.15')
       .add(() => openIris(), '+=.15')
       .to('#scopeCap', { opacity: 1, duration: .3 }, '+=.35')
       .call(() => scopeCap('Scanning the water...'), null, '<')
       // sweep across the ruins and water, out of focus
-      .add(() => { gsap.to('#scopeView .pano', { y: 7, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }); }, '<')
-      .to('#scopeView .pano', { x: () => scopeGeo.target - scopeGeo.fw * 1.1, duration: 1.5, ease: 'power1.inOut' }, '<.2')
+      .to('#scopePort .track', { y: () => scopeGeo.y0 + 7, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, '<')
+      .to('#scopePort .track', { x: () => scopeGeo.target - scopeGeo.fw * 1.1, duration: 1.5, ease: 'power1.inOut' }, '<.2')
       .call(() => scopeCap('Bearing 063. Range 2.8 miles.'), null, '<.8')
-      .to('#scopeView .pano', { x: () => scopeGeo.target + scopeGeo.fw * .2, duration: .9, ease: 'power2.inOut' })
-      .to('#scopeView .pano', { x: () => scopeGeo.target, duration: .4, ease: 'power3.out' })
+      .to('#scopePort .track', { x: () => scopeGeo.target + scopeGeo.fw * .2, duration: .9, ease: 'power2.inOut' })
+      .to('#scopePort .track', { x: () => scopeGeo.target, duration: .4, ease: 'power3.out' })
       .call(() => scopeCap('Bearing 041. Range 3.2 miles.'))
       // turn the focus ring: rack focus and lock on
-      .to('#knurl', { rotation: 48, svgOrigin: '0 0', duration: .7, ease: 'power2.inOut' })
-      .to('#scopeView .pano', { filter: 'blur(0px) brightness(1)', duration: .7, ease: 'power2.out' }, '<')
-      .fromTo('#scopeView .pano', { scale: 1.05 }, { scale: 1, duration: .7, ease: 'power2.out' }, '<')
+      .to('#scopeLens .knurl', { rotation: 48, duration: .7, ease: 'power2.inOut' })
+      .to('#scopePort .row.sharp', { opacity: 1, duration: .7, ease: 'power2.out' }, '<')
+      .fromTo('#scopePort .track', { scale: 1.05 }, { scale: 1, duration: .7, ease: 'power2.out' }, '<')
       .call(() => scopeCap('SIGNAL FOUND.', true))
-      .to('#reticle', { opacity: 1, duration: .08, yoyo: true, repeat: 3 }, '<')
+      .to('#scopeLens .reticle', { opacity: .25, duration: .08, yoyo: true, repeat: 3 }, '<')
       .to({}, { duration: .75 })
       // zoom in until the lens swallows the screen
       .to('#scopeCap', { opacity: 0, duration: .2 })
-      .to('#scopeView .pano', { scale: 2.8, duration: .8, ease: 'expo.in' }, '<')
-      .to(scopeR, { r: () => scopeGeo.diag, duration: .8, ease: 'expo.in', onUpdate: setScopeClip }, '<')
-      .to('#scopeSvg', { scale: 4.2, opacity: 0, duration: .8, ease: 'expo.in' }, '<')
+      .to('#scopePort', { scale: () => scopeGeo.zoom, duration: .8, ease: 'expo.in' }, '<')
+      .to('#scopeLens', { scale: () => scopeGeo.zoom, opacity: 0, duration: .8, ease: 'expo.in' }, '<')
       // the panels punch in
       .to('#flash', { opacity: 1, duration: .05 })
       .set('#scope', { opacity: 0 })
       .set('#panels .pn', { opacity: 1 })
       .to('#flash', { opacity: 0, duration: .35 })
-      .fromTo('#panels .pn', { scale: 1.12, filter: 'brightness(2.4)' }, { scale: 1, filter: 'brightness(1)', duration: .45, ease: 'expo.out', stagger: .07 }, '<')
+      .fromTo('#panels .pn', { scale: 1.12 }, { scale: 1, duration: .45, ease: 'expo.out', stagger: .07 }, '<')
       .to('#intro', { y: 6, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '<')
       .to({}, { duration: .9 });
     tl.to({}, { duration: .6 })
       .to('#flash', { opacity: 1, duration: .06 })
-      .add(() => { GL.flyIn(false); })
+      .add(() => { GL.start(); GL.flyIn(false); })
       .set('#panels', { opacity: 0 })
       .set('#static', { opacity: 0 })
       .set('#scope', { opacity: 0 })
