@@ -80,17 +80,15 @@ body.locked{overflow:hidden}
 #intro.gone{display:none}
 #static{position:absolute;inset:0;width:100%;height:100%;opacity:.16;image-rendering:pixelated}
 #intro .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px);pointer-events:none}
-#paperPage{position:absolute;inset:0;z-index:2;opacity:0;background:var(--paper) url("assets/img/paper.webp")}
-#bolt{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;pointer-events:none;overflow:visible}
-#bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#bolt .glow{stroke:var(--lamp);stroke-width:26;opacity:0;filter:blur(10px)}
-#bolt .core{stroke:var(--paper);stroke-width:7;filter:url(#ink)}
-#bolt .br{stroke:var(--paper);stroke-width:3;filter:url(#ink)}
-#intro.on-paper #bolt .core,#intro.on-paper #bolt .br{stroke:var(--ink)}
-#intro.on-paper #bolt .glow{opacity:0!important}
-#intro.on-dark #bolt .glow{opacity:.85}
-#gutters{position:absolute;inset:0;z-index:4;pointer-events:none}
-#gutters i{position:absolute;background:var(--ink);filter:url(#ink);transform:scale(0)}
+#scope{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none}
+#scopeView{position:absolute;inset:0;clip-path:circle(0px at 50% 50%);background:#05040a;overflow:hidden}
+#scopeView .pano{position:absolute;top:0;left:0;height:100%;width:max-content;display:flex;will-change:transform,filter}
+#scopeView .pano img{height:100%;width:auto;max-width:none;aspect-ratio:4/3;object-fit:cover;flex:none;display:block}
+#scopeView .vign{position:absolute;inset:0}
+#scopeSvg{position:absolute;left:50%;top:50%;overflow:visible}
+#scopeCap{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(64px,10vh,96px);z-index:4;opacity:0;max-width:calc(100% - 32px)}
+#scopeCap span{transition:font-size .15s}
+#scopeCap.loud span{font-size:clamp(24px,3.4vw,40px);letter-spacing:.02em}
 .intro-lines{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:14px;width:min(760px,88vw);z-index:6}
 .intro-lines .cap{opacity:0}
 .intro-lines .cap span{font-size:clamp(17px,2.2vw,26px)}
@@ -222,9 +220,7 @@ footer .links a:hover,footer .links button:hover{color:var(--lamp)}
 <div id="intro" aria-hidden="true">
   <canvas id="static" width="160" height="90"></canvas>
   <div class="scan"></div>
-  <div id="paperPage"></div>
-  <svg id="bolt" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
-  <div id="gutters"></div>
+  <div id="scope"><div id="scopeView"><div class="pano"></div><div class="vign"></div></div><svg id="scopeSvg" viewBox="-160 -160 320 320" aria-hidden="true"></svg><div class="cap" id="scopeCap"><svg class="bot"><use href="#bot"/></svg><span></span></div></div>
   <div class="panels" id="panels"></div>
   <div class="intro-lines">
     <div class="cap" id="l1"><svg class="bot"><use href="#bot"/></svg><span></span></div>
@@ -546,54 +542,113 @@ const Intro = (function(){
     sg.putImageData(img, 0, 0);
     staticRAF = requestAnimationFrame(noise);
   }
-  // a hand inked lightning bolt: jagged main stroke plus a few forks
-  function jag(x0, y0, x1, y1, steps, spread){
-    let d = `M${x0.toFixed(1)} ${y0.toFixed(1)}`;
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps, wob = i === steps ? 0 : (Math.random() - .5) * spread * (1 - t * .4);
-      d += ` L${(x0 + (x1 - x0) * t + wob).toFixed(1)} ${(y0 + (y1 - y0) * t + (Math.random() - .5) * 12).toFixed(1)}`;
+  /* Tele's telescope: a hand inked brass eyepiece drawn in SVG (lens radius = 100 units) */
+  let pageSrcs = [];
+  function lensSVG(){
+    const P = (r, a) => [r * Math.cos(a), r * Math.sin(a)], f = n => n.toFixed(2), D = Math.PI / 180;
+    const ring = (r1, r2) => `M${r2} 0A${r2} ${r2} 0 1 0 ${-r2} 0A${r2} ${r2} 0 1 0 ${r2} 0ZM${r1} 0A${r1} ${r1} 0 1 1 ${-r1} 0A${r1} ${r1} 0 1 1 ${r1} 0Z`;
+    const arc = (r, a0, a1) => { const [x0, y0] = P(r, a0 * D), [x1, y1] = P(r, a1 * D); return `M${f(x0)} ${f(y0)}A${r} ${r} 0 0 1 ${f(x1)} ${f(y1)}`; };
+    const INK = '#0b0a0f';
+    let knurl = '', ticks = '', nums = '', rivets = '', blades = '', dust = '', mils = '';
+    for (let i = 0; i < 144; i++) {
+      const a = i / 144 * 360 * D, b = a + 1.25 * D, [x0, y0] = P(123, a), [x1, y1] = P(133.4, a), [x2, y2] = P(123, b), [x3, y3] = P(133.4, b);
+      knurl += `<path d="M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}" stroke="#241606" stroke-width="1.3"/><path d="M${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}" stroke="#d6b062" stroke-width=".55" opacity=".8"/>`;
     }
-    return d;
+    for (let d = 0; d < 360; d += 5) {
+      const long = d % 30 === 0, [x0, y0] = P(long ? 110.5 : 115.5, d * D), [x1, y1] = P(120.5, d * D);
+      ticks += `<path d="M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}" stroke="#2a1b08" stroke-width="${long ? 1.1 : .7}"/>`;
+      if (long) { const [tx, ty] = P(104.6, d * D); nums += `<text x="${f(tx)}" y="${f(ty)}" transform="rotate(${d + 90} ${f(tx)} ${f(ty)})" text-anchor="middle" dominant-baseline="middle">${String(d).padStart(3, '0')}</text>`; }
+    }
+    for (let i = 0; i < 10; i++) {
+      const [x, y] = P(146, (i * 36 + 18) * D);
+      rivets += `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="url(#brassG)" stroke="${INK}" stroke-width=".9"/><circle cx="${f(x - 1)}" cy="${f(y - 1)}" r="1.1" fill="#fff1c4" opacity=".9"/>`;
+    }
+    for (let i = 0; i < 9; i++) {
+      const a0 = i * 40 * D, a1 = a0 + 54 * D, [x0, y0] = P(106, a0), [x1, y1] = P(106, a1);
+      const d = `M0 0L${f(x0)} ${f(y0)}A106 106 0 0 1 ${f(x1)} ${f(y1)}Z`;
+      blades += `<g class="blade" data-mid="${(a0 + a1) / 2}"><path d="${d}" fill="#17110a" stroke="${INK}" stroke-width=".9"/><path d="${d}" fill="url(#hatch)" opacity=".55"/><path d="M0 0L${f(x0)} ${f(y0)}" stroke="#8a6630" stroke-width=".8"/></g>`;
+    }
+    for (let i = 0; i < 16; i++) { const [x, y] = P(Math.random() * 90, Math.random() * 6.28); dust += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.3 + Math.random() * .8)}"/>`; }
+    for (let x = -80; x <= 80; x += 10) if (x) mils += `<path d="M${x} -2.6V2.6"/><path d="M-2.6 ${x}H2.6"/>`;
+    return `<defs>
+      <radialGradient id="brassG" gradientUnits="userSpaceOnUse" cx="-40" cy="-55" r="210"><stop offset="0" stop-color="#fbe4a4"/><stop offset=".38" stop-color="#cfa452"/><stop offset=".68" stop-color="#8a6428"/><stop offset="1" stop-color="#3a2810"/></radialGradient>
+      <radialGradient id="ironG" gradientUnits="userSpaceOnUse" cx="-30" cy="-40" r="220"><stop offset="0" stop-color="#4a3a28"/><stop offset=".6" stop-color="#211810"/><stop offset="1" stop-color="#0c0906"/></radialGradient>
+      <pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V3.2" stroke="${INK}" stroke-width=".9"/></pattern>
+      <linearGradient id="shadeL" gradientUnits="userSpaceOnUse" x1="-90" y1="-90" x2="140" y2="140"><stop offset=".42" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="shadeM" maskUnits="userSpaceOnUse" x="-170" y="-170" width="340" height="340"><rect x="-170" y="-170" width="340" height="340" fill="url(#shadeL)"/></mask>
+      <clipPath id="glassC"><circle r="96.5"/></clipPath>
+      <filter id="lensInk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <g clip-path="url(#glassC)">
+      <g id="reticle" stroke="#efe8d8" stroke-width=".9" fill="none" opacity=".6" filter="url(#lensInk)">
+        <path d="M-92 0H-13M13 0H92M0 -92V-13M0 13V92"/><circle r="5"/><g stroke-width=".7">${mils}</g>
+        <path d="M-4 -96L0 -89L4 -96" fill="#e5262e" stroke="none"/>
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <path d="${arc(80, 200, 246)}" stroke="#fff" stroke-width="7" opacity=".12" filter="url(#soft)"/>
+        <path d="${arc(70, 208, 226)}" stroke="#fff" stroke-width="2.4" opacity=".22"/>
+        <path d="${arc(84, 30, 52)}" stroke="#f1d48c" stroke-width="2" opacity=".12"/>
+      </g>
+      <g fill="#efe8d8" opacity=".22">${dust}</g>
+      <circle r="95.6" fill="none" stroke="#d43ba2" stroke-width="1" opacity=".22"/><circle r="94.6" fill="none" stroke="#2e9ca3" stroke-width=".8" opacity=".2"/>
+      <g id="iris">${blades}</g>
+    </g>
+    <path d="${ring(95.5, 100.5)}" fill-rule="evenodd" fill="#120d08" stroke="${INK}" stroke-width="1"/>
+    <g id="rim" filter="url(#lensInk)">
+      <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#brassG)" stroke="${INK}" stroke-width="1.8"/>
+      <g>${ticks}</g>
+      <g font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="5.6" fill="#2a1b08">${nums}</g>
+      <path d="${ring(100, 122)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".75"/>
+      <path d="${arc(119, 196, 252)}" stroke="#fff3c8" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>
+      <path d="${arc(103, 200, 240)}" stroke="#fff3c8" stroke-width=".9" fill="none" opacity=".5" stroke-linecap="round"/>
+    </g>
+    <g id="knurl" filter="url(#lensInk)">
+      <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="#6b4a1c" stroke="${INK}" stroke-width="1.6"/>
+      ${knurl}
+      <path d="${ring(122, 134.4)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".6"/>
+    </g>
+    <g id="barrel" filter="url(#lensInk)">
+      <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#ironG)" stroke="${INK}" stroke-width="2"/>
+      <path d="${ring(134.4, 159)}" fill-rule="evenodd" fill="url(#hatch)" mask="url(#shadeM)" opacity=".9"/>
+      <path d="${arc(156, 200, 245)}" stroke="#b8914a" stroke-width="1.2" fill="none" opacity=".6"/>
+      ${rivets}
+    </g>`;
   }
-  function buildBolt(){
-    const x0 = 520 + (Math.random() - .5) * 120, x1 = 430 + (Math.random() - .5) * 160;
-    const main = jag(x0, -20, x1, 1020, 22, 120);
-    const pts = main.match(/-?\d+\.?\d*/g).map(Number);
-    let forks = '';
-    [5, 9, 14].forEach((k, i) => {
-      const x = pts[k * 2], y = pts[k * 2 + 1], dir = i % 2 ? 1 : -1;
-      forks += `<path class="br" pathLength="1" d="${jag(x, y, x + dir * (140 + Math.random() * 160), y + 120 + Math.random() * 160, 7, 50)}"/>`;
+  let scopeR = { r: 0 }, scopeGeo = null;
+  function layoutScope(){
+    const W = intro.clientWidth, H = intro.clientHeight;
+    const R = Math.min(H * .29, W * .3), fw = H * 4 / 3;
+    const pano = $('#scopeView .pano');
+    const list = [pageSrcs[5], pageSrcs[4], 'assets/img/ruins.webp', pageSrcs[3], pageSrcs[0], pageSrcs[2]].map(x => x || 'assets/img/ruins.webp');
+    pano.innerHTML = list.map(src => `<img src="${esc(src)}" alt="">`).join('');
+    const target = -(3 * fw + fw / 2 - W / 2);   // the wrecked room page sits in the cross hairs
+    gsap.set(pano, { x: target + fw * 1.25, y: 0, scale: 1, filter: 'blur(10px) brightness(.8)', transformOrigin: `${-target + W / 2}px 50%` });
+    $('#scopeView .vign').style.background = `radial-gradient(circle at 50% 50%, transparent ${R * .5}px, rgba(5,4,10,.82) ${R}px)`;
+    const svg = $('#scopeSvg');
+    svg.innerHTML = lensSVG();
+    svg.setAttribute('width', R * 3.2); svg.setAttribute('height', R * 3.2);
+    gsap.set(svg, { xPercent: -50, yPercent: -50, scale: 1, opacity: 0 });
+    scopeR.r = 0; setScopeClip();
+    $('#scopeCap').classList.remove('loud'); gsap.set('#scopeCap', { opacity: 0 });
+    scopeGeo = { R, W, H, fw, target, diag: Math.hypot(W, H) };
+  }
+  function setScopeClip(){ $('#scopeView').style.clipPath = `circle(${scopeR.r}px at 50% 50%)`; }
+  function scopeCap(text, loud){ $('#scopeCap span').textContent = text; $('#scopeCap').classList.toggle('loud', !!loud); }
+  function openIris(){
+    const t = gsap.timeline();
+    document.querySelectorAll('#iris .blade').forEach((b, i) => {
+      const m = +b.dataset.mid;
+      t.to(b, { x: Math.cos(m) * 112, y: Math.sin(m) * 112, rotation: 34, svgOrigin: '0 0', duration: 1, ease: 'expo.inOut' }, i * .015);
     });
-    $('#bolt').innerHTML = `<path class="glow" d="${main}"/><path class="core" pathLength="1" d="${main}"/>${forks}`;
-  }
-  function strike(mode){
-    intro.classList.toggle('on-paper', mode === 'paper');
-    intro.classList.toggle('on-dark', mode === 'dark');
-    gsap.set('#paperPage', { opacity: mode === 'paper' ? 1 : 0 });
-    gsap.set('#bolt', { opacity: mode === 'off' ? 0 : 1 });
-  }
-  // gutters that cut the cracked page into the intro's panel grid
-  function layoutGutters(){
-    const g = $('#gutters'), ir = intro.getBoundingClientRect(), pr = $('#panels').getBoundingClientRect();
-    const r = [...document.querySelectorAll('#panels .pn')].map(el => el.getBoundingClientRect());
-    const box = (x, y, w, h, axis, origin) => `<i data-axis="${axis}" style="left:${x - ir.left}px;top:${y - ir.top}px;width:${w}px;height:${h}px;transform-origin:${origin}"></i>`;
-    if (r.length < 5) { g.innerHTML = ''; return; }
-    g.innerHTML =
-      // the page border first
-      box(ir.left, ir.top, ir.width, pr.top - ir.top + 1, 'x', 'left center') +
-      box(ir.left, pr.bottom - 1, ir.width, ir.bottom - pr.bottom + 1, 'x', 'right center') +
-      box(ir.left, ir.top, pr.left - ir.left + 1, ir.height, 'y', 'center top') +
-      box(pr.right - 1, ir.top, ir.right - pr.right + 1, ir.height, 'y', 'center bottom') +
-      // then the gutters, one cut at a time
-      box(r[0].right, pr.top, r[1].left - r[0].right, pr.height, 'y', 'center top') +
-      box(r[1].right, pr.top, r[2].left - r[1].right, pr.height, 'y', 'center bottom') +
-      box(r[1].left, r[1].bottom, r[2].right - r[1].left, r[3].top - r[1].bottom, 'x', 'left center');
+    return t;
   }
   function buildPanels(d){
     const box = $('#panels');
     const src = [];
     (d.chapters || []).forEach(c => c.pages.forEach(p => src.push(p.src)));
     const pick = [src[3], src[0], src[5], src[2], 'assets/img/poster-reason-sm.webp'].map((s, i) => s || POSTER_TEX[i % 3]);
+    pageSrcs = src;
     box.innerHTML = pick.map(s => `<div class="pn"><img src="${esc(s)}" alt=""></div>`).join('');
   }
   function finish(){
@@ -611,8 +666,7 @@ const Intro = (function(){
     document.body.classList.add('locked');
     noise();
     const l1 = $('#l1 span'), l2 = $('#l2 span'), l3 = $('#l3');
-    ['#l1','#l2','#l3','#flash','#paperPage','#bolt'].forEach(s => gsap.set(s, { opacity: 0 }));
-    gsap.set('#gutters', { opacity: 1 }); $('#gutters').innerHTML = ''; intro.classList.remove('on-paper', 'on-dark');
+    ['#l1','#l2','#l3','#flash','#scope'].forEach(s => gsap.set(s, { opacity: 0 }));
     gsap.set('#panels .pn', { opacity: 0 });
     tl = gsap.timeline({ onComplete: () => { done = true; cancelAnimationFrame(staticRAF); intro.classList.add('gone'); document.body.classList.remove('locked'); store.sset('moto-intro', '1'); } });
     const typed = (el, text, dur) => { const o = { n: 0 }; el.textContent = ''; return gsap.to(o, { n: text.length, duration: dur, ease: 'none', onUpdate(){ el.textContent = text.slice(0, Math.round(o.n)); } }); };
@@ -624,42 +678,51 @@ const Intro = (function(){
       .to({}, { duration: 1 })
       .to('#l3', { opacity: 1, duration: .1, onStart(){ l3.textContent = '[transmission lost]'; } })
       .to('#static', { opacity: .5, duration: .25, yoyo: true, repeat: 3 }, '<')
-      // the signal dies, then lightning cracks the screen open
+      // the signal dies, then we look down Tele's telescope
       .to('#static', { opacity: 0, duration: .08 })
       .set('.intro-lines', { opacity: 0 })
-      .add(() => { buildBolt(); layoutGutters(); })
-      .to({}, { duration: .45 })
-      .call(() => strike('dark'))
-      .fromTo('#bolt .core, #bolt .br', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .14, ease: 'power2.in' })
-      .to('#intro', { x: 14, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '<')
-      .call(() => strike('off'), null, '+=.05')
-      .call(() => strike('paper'), null, '+=.07')
-      .call(() => strike('dark'), null, '+=.06')
-      .call(() => strike('off'), null, '+=.05')
-      .call(() => strike('paper'), null, '+=.06')
-      .to('#intro', { x: -10, y: 6, duration: .04, yoyo: true, repeat: 5, ease: 'none' }, '<')
-      .to({}, { duration: .4 });
-    // black gutters cut the cracked page into panels, and the art punches in
-    const cut = el => { const ax = el.dataset.axis; return gsap.fromTo(el, ax === 'x' ? { scaleX: 0, scaleY: 1 } : { scaleY: 0, scaleX: 1 }, { scaleX: 1, scaleY: 1, duration: .2, ease: 'expo.in' }); };
-    const punch = el => gsap.fromTo(el, { opacity: 0, scale: 1.12, filter: 'brightness(2.6)' }, { opacity: 1, scale: 1, filter: 'brightness(1)', duration: .4, ease: 'expo.out' });
-    const shake = () => gsap.to('#intro', { y: 5, duration: .035, yoyo: true, repeat: 3, ease: 'none' });
-    tl.add(() => {
-      const g = [...document.querySelectorAll('#gutters i')], pn = [...document.querySelectorAll('#panels .pn')];
-      if (g.length < 7) { pn.forEach(el => gsap.set(el, { opacity: 1 })); return; }
-      gsap.timeline()
-        .add(cut(g[0])).add(cut(g[1]), '<').add(cut(g[2]), '<.05').add(cut(g[3]), '<')
-        .add(cut(g[4]), '+=.1').add(shake(), '>-.02').add(punch(pn[0]), '<')
-        .add(cut(g[5]), '+=.12').add(shake(), '>-.02')
-        .add(cut(g[6]), '+=.12').add(shake(), '>-.02')
-        .add(punch(pn[1]), '<').add(punch(pn[3]), '<.08').add(punch(pn[2]), '<.08').add(punch(pn[4]), '<.08');
-    })
-    .to({}, { duration: 2.3 });
+      .add(() => layoutScope())
+      .to({}, { duration: .35 })
+      .set('#scope', { opacity: 1 })
+      .add(() => { scopeR.r = scopeGeo.R * .965; setScopeClip(); })
+      .fromTo('#scopeSvg', { scale: 1.6, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: .6, ease: 'expo.out' })
+      .to('#intro', { x: 6, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '-=.15')
+      .add(() => openIris(), '+=.15')
+      .to('#scopeCap', { opacity: 1, duration: .3 }, '+=.35')
+      .call(() => scopeCap('Scanning the water...'), null, '<')
+      // sweep across the ruins and water, out of focus
+      .add(() => { gsap.to('#scopeView .pano', { y: 7, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }); }, '<')
+      .to('#scopeView .pano', { x: () => scopeGeo.target - scopeGeo.fw * 1.1, duration: 1.5, ease: 'power1.inOut' }, '<.2')
+      .call(() => scopeCap('Bearing 063. Range 2.8 miles.'), null, '<.8')
+      .to('#scopeView .pano', { x: () => scopeGeo.target + scopeGeo.fw * .2, duration: .9, ease: 'power2.inOut' })
+      .to('#scopeView .pano', { x: () => scopeGeo.target, duration: .4, ease: 'power3.out' })
+      .call(() => scopeCap('Bearing 041. Range 3.2 miles.'))
+      // turn the focus ring: rack focus and lock on
+      .to('#knurl', { rotation: 48, svgOrigin: '0 0', duration: .7, ease: 'power2.inOut' })
+      .to('#scopeView .pano', { filter: 'blur(0px) brightness(1)', duration: .7, ease: 'power2.out' }, '<')
+      .fromTo('#scopeView .pano', { scale: 1.05 }, { scale: 1, duration: .7, ease: 'power2.out' }, '<')
+      .call(() => scopeCap('SIGNAL FOUND.', true))
+      .to('#reticle', { opacity: 1, duration: .08, yoyo: true, repeat: 3 }, '<')
+      .to({}, { duration: .75 })
+      // zoom in until the lens swallows the screen
+      .to('#scopeCap', { opacity: 0, duration: .2 })
+      .to('#scopeView .pano', { scale: 2.8, duration: .8, ease: 'expo.in' }, '<')
+      .to(scopeR, { r: () => scopeGeo.diag, duration: .8, ease: 'expo.in', onUpdate: setScopeClip }, '<')
+      .to('#scopeSvg', { scale: 4.2, opacity: 0, duration: .8, ease: 'expo.in' }, '<')
+      // the panels punch in
+      .to('#flash', { opacity: 1, duration: .05 })
+      .set('#scope', { opacity: 0 })
+      .set('#panels .pn', { opacity: 1 })
+      .to('#flash', { opacity: 0, duration: .35 })
+      .fromTo('#panels .pn', { scale: 1.12, filter: 'brightness(2.4)' }, { scale: 1, filter: 'brightness(1)', duration: .45, ease: 'expo.out', stagger: .07 }, '<')
+      .to('#intro', { y: 6, duration: .04, yoyo: true, repeat: 3, ease: 'none' }, '<')
+      .to({}, { duration: .9 });
     tl.to({}, { duration: .6 })
       .to('#flash', { opacity: 1, duration: .06 })
       .add(() => { GL.flyIn(false); })
       .set('#panels', { opacity: 0 })
       .set('#static', { opacity: 0 })
-      .set(['#paperPage', '#bolt', '#gutters'], { opacity: 0 })
+      .set('#scope', { opacity: 0 })
       .to('#intro', { backgroundColor: 'rgba(11,10,15,0)', duration: .01 })
       .to('#flash', { opacity: 0, duration: .5 })
       .add(() => heroIn(false), '-=.2')
