@@ -271,7 +271,7 @@ textarea.field{min-height:84px;resize:vertical}
         <label class="lbl" for="pw">Password</label>
         <input class="field" id="pw" type="password" autocomplete="current-password" required>
       </div>
-      <label class="toggle" style="color:var(--paper)"><input type="checkbox" id="remember" checked> Keep me signed in on this computer</label>
+      <label class="toggle" style="color:var(--paper)"><input type="checkbox" id="remember"> Remember me for 14 days (only on your own computer)</label>
       <div class="login-err" id="loginErr" role="alert" hidden></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
         <button class="btn red" type="submit" id="loginBtn">Open the studio</button>
@@ -322,6 +322,7 @@ textarea.field{min-height:84px;resize:vertical}
     <button class="btn small" id="previewBtn" data-tour="preview"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">Preview</span></button>
     <button class="btn small red" id="publishBtn" data-tour="publish" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="t">Publish</span></button>
     <span class="user" id="userName"></span>
+    <button class="btn small ghost" id="topSignOut" type="button" title="Sign out of the studio">Sign out</button>
   </header>
 
   <!-- PAGES -->
@@ -765,7 +766,7 @@ $('#setupForm').addEventListener('submit', async e => {
     keys = data;
     ls.set('studio-last-name', name);
     toast(`Login for ${name} saved. It works on the live site in about a minute.`);
-    startSession({ token, name, login }, true);
+    startSession({ token, name, login }, false);
   } catch (ex) {
     err.textContent = ex.message; err.hidden = false;
   } finally { btn.disabled = false; btn.textContent = 'Save this login'; }
@@ -774,7 +775,7 @@ $('#setupForm').addEventListener('submit', async e => {
 function startSession(s, remember){
   session = s;
   ls.set('studio-last-name', s.name);
-  if (remember) ls.set('studio-session', s); else { ls.del('studio-session'); ss.set('studio-session', s); }
+  if (remember) ls.set('studio-session', Object.assign({}, s, { exp: Date.now() + 14 * 864e5 })); else { ls.del('studio-session'); ss.set('studio-session', s); }
   $('#login').hidden = true; $('#app').hidden = false;
   $('#userName').textContent = 'Hi ' + s.name;
   loadContent();
@@ -1175,6 +1176,7 @@ $('#backupBtn').onclick = () => {
 $('#discardBtn').onclick = () => confirmDialog('Throw away unpublished changes?', 'Everything you changed since the last publish goes back to how the site is now. This cannot be undone.', 'Throw them away', async () => {
   S.draft = clone(S.base); S.undo = []; S.redo = []; await DB.del('draft'); await DB.clearBlobs(); S.blobs.clear(); fixSelection(); render(); updateStatus(); toast('Back to the live version.');
 });
+$('#topSignOut').onclick = () => $('#signOutBtn').click();
 $('#signOutBtn').onclick = () => { if (changes().length) toast('Your unpublished changes stay saved on this computer.', 3000); setTimeout(signOut, changes().length ? 1200 : 0); };
 
 /* ---------- tabs ---------- */
@@ -1428,9 +1430,12 @@ addEventListener('beforeunload', e => { if (S.draft && changes().length) { saveD
 (async function boot(){
   $('#repoLine').textContent = 'This Studio saves to github.com/' + CONFIG.owner + '/' + CONFIG.repo + '. Make the key on that account.';
   if (!window.crypto || !crypto.subtle) { $('#loginErr').textContent = 'This page needs a secure connection (https). Open it from the live site address.'; $('#loginErr').hidden = false; }
-  const saved = ls.get('studio-session') || ss.get('studio-session');
+  // a remembered login only counts if it was saved with an expiry that hasn't passed
+  let remembered = ls.get('studio-session');
+  if (remembered && !(remembered.exp > Date.now())) { ls.del('studio-session'); remembered = null; }
+  const saved = remembered || ss.get('studio-session');
   if (saved && saved.token) {
-    try { session = saved; await verifyToken(saved.token); startSession(saved, !!ls.get('studio-session')); return; }
+    try { session = saved; await verifyToken(saved.token); if (remembered) { session = remembered; $('#login').hidden = true; $('#app').hidden = false; $('#userName').textContent = 'Hi ' + saved.name; loadContent(); } else startSession(saved, false); return; }
     catch (_) { session = null; ls.del('studio-session'); ss.del('studio-session'); }
   }
   loadKeys();
